@@ -1,0 +1,28 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "northworks-sustain",
+	"name": "northworks-sustain",
+	"shortname": "sustain",
+	"description": "Control sustain live setlists over OSC (TCP + PIN)",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/northworks-as/companion-module-northworks-sustain.git",
+	"bugs": "https://github.com/northworks-as/companion-module-northworks-sustain/issues",
+	"maintainers": [
+		{
+			"name": "John Ravndal",
+			"email": "john.ravndal@gmail.com"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Northworks",
+	"products": ["sustain"],
+	"keywords": ["sustain", "osc", "setlist", "live", "stream deck"]
+}
