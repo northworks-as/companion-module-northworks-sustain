@@ -1,4 +1,7 @@
 import type { CompanionOptionValues } from '@companion-module/base'
+import { dbToLinear, stepGain } from '../format.js'
+import { EMPTY_STATE, type SustainState } from '../state.js'
+import { GAIN_MAX, JUMP_ALTS, JUMP_TIMINGS, LIVE_VIEWS, STEM_ROLES } from './constants.js'
 import type { ActionDef } from './types.js'
 
 function asString(value: unknown, fallback: string): string {
@@ -16,8 +19,39 @@ function asNumber(value: unknown, fallback: number): number {
 	return fallback
 }
 
-/** Build OSC args for an action from its def + Companion option values. */
-export function argsForAction(def: ActionDef, opts: CompanionOptionValues = {}): unknown[] {
+function oneOf<T extends string>(allowed: readonly T[], value: unknown, fallback: T): T {
+	const s = asString(value, fallback)
+	return (allowed as readonly string[]).includes(s) ? (s as T) : fallback
+}
+
+function muteArgs(mode: string): unknown[] {
+	if (mode === 'mute') return [1]
+	if (mode === 'unmute') return [0]
+	return []
+}
+
+/** Read a numeric `topic.field` from status (gain steps). */
+function readNumber(state: SustainState, path: string | undefined, fallback: number): number {
+	if (!path) return fallback
+	const [topic, field] = path.split('.')
+	const block = state[topic as keyof SustainState] as Record<string, unknown> | undefined
+	const v = block?.[field ?? '']
+	return typeof v === 'number' && Number.isFinite(v) ? v : fallback
+}
+
+function clampGain(gain: number): number {
+	return Math.min(GAIN_MAX, Math.max(0, gain))
+}
+
+/**
+ * Build OSC args for an action from its def + Companion option values.
+ * Step / “current” sends read the latest status so the wire stays absolute.
+ */
+export function argsForAction(
+	def: ActionDef,
+	opts: CompanionOptionValues = {},
+	state: SustainState = EMPTY_STATE,
+): unknown[] {
 	switch (def.send) {
 		case 'none':
 			return []
@@ -25,12 +59,8 @@ export function argsForAction(def: ActionDef, opts: CompanionOptionValues = {}):
 			const delta = asNumber(opts.delta ?? def.options?.delta, 0)
 			return [Math.trunc(delta)]
 		}
-		case 'mute': {
-			const mode = asString(opts.mode, 'toggle')
-			if (mode === 'mute') return [1]
-			if (mode === 'unmute') return [0]
-			return []
-		}
+		case 'mute':
+			return muteArgs(asString(opts.mode, 'toggle'))
 		case 'song_target': {
 			const raw = asString(opts.target, '').trim()
 			if (!raw) return []
@@ -50,17 +80,42 @@ export function argsForAction(def: ActionDef, opts: CompanionOptionValues = {}):
 			const index = asNumber(opts.index, 1)
 			return [Math.max(1, Math.trunc(index))]
 		}
-		case 'pad_key': {
+		case 'pad_key':
 			return [asString(opts.key, 'C')]
-		}
-		case 'pad_eq_value':
-		case 'float_value': {
+		case 'pad_eq_value': {
 			const value = asNumber(opts.value, 0)
-			const clamped = Math.min(1, Math.max(0, value))
-			return [clamped]
+			return [Math.min(1, Math.max(0, value))]
 		}
-		case 'view': {
-			return [asString(opts.view, 'workspace')]
+		case 'view':
+			return [oneOf(LIVE_VIEWS, opts.view, 'workspace')]
+		case 'view_step': {
+			const step = Math.trunc(asNumber(opts.step ?? def.options?.step, 1))
+			const current = LIVE_VIEWS.indexOf(state.view.view as (typeof LIVE_VIEWS)[number])
+			const from = current < 0 ? 0 : current
+			const next = (((from + step) % LIVE_VIEWS.length) + LIVE_VIEWS.length) % LIVE_VIEWS.length
+			return [LIVE_VIEWS[next]]
+		}
+		case 'jump_timing':
+			return [oneOf(JUMP_TIMINGS, opts.timing ?? def.options?.timing, 'section')]
+		case 'jump_alt':
+			return [oneOf(JUMP_ALTS, opts.alt, 'bar')]
+		case 'jump_alt_current':
+			return [oneOf(JUMP_ALTS, state.jump.alt, 'bar')]
+		case 'gain_db':
+			return [clampGain(dbToLinear(asNumber(opts.db, 0)))]
+		case 'gain_step': {
+			const step = asNumber(opts.step ?? def.options?.step, 0)
+			return [stepGain(readNumber(state, def.stateField, 1), step)]
+		}
+		case 'role_mute':
+			return [oneOf(STEM_ROLES, opts.role, 'drums'), ...muteArgs(asString(opts.mode, 'toggle'))]
+		case 'role_gain_db':
+			return [oneOf(STEM_ROLES, opts.role, 'drums'), clampGain(dbToLinear(asNumber(opts.db, 0)))]
+		case 'role_gain_step': {
+			const role = oneOf(STEM_ROLES, opts.role, 'drums')
+			const step = asNumber(opts.step ?? def.options?.step, 0)
+			const current = state.mixer.roleGain[role]
+			return [role, stepGain(typeof current === 'number' ? current : 1, step)]
 		}
 		default:
 			return []

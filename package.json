@@ -8,7 +8,8 @@
 		"format": "prettier -w .",
 		"package": "run build && companion-module-build",
 		"generate:catalog": "tsx scripts/generate-catalog.ts",
-		"build": "rimraf dist && run generate:catalog && run build:main",
+		"generate:icons": "tsx scripts/generate-icons.ts",
+		"build": "rimraf dist && run generate:icons && run generate:catalog && run build:main",
 		"build:main": "tsc -p tsconfig.build.json",
 		"dev": "tsc -p tsconfig.build.json --watch",
 		"lint:raw": "eslint",
@@ -31,6 +32,8 @@
 	},
 	"devDependencies": {
 		"@companion-module/tools": "^3.1.1",
+		"@material-symbols/svg-400": "^0.49.0",
+		"@resvg/resvg-js": "^2.6.2",
 		"@types/node": "^26.6.4",
 		"eslint": "^10.12.0",
 		"husky": "^9.1.7",

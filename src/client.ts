@@ -36,6 +36,13 @@ export class SustainClient extends EventEmitter {
 		return this.state
 	}
 
+	private setSession(patch: Partial<SustainState['session']>): void {
+		const session = { ...this.state.session, ...patch }
+		if (JSON.stringify(session) === JSON.stringify(this.state.session)) return
+		this.state = { ...this.state, session }
+		this.emit('state', this.state)
+	}
+
 	async connect(host: string, port: number, pin: string): Promise<void> {
 		this.destroySocket()
 		this.destroyed = false
@@ -56,12 +63,14 @@ export class SustainClient extends EventEmitter {
 
 		tcp.on('error', (err) => {
 			this.connectOk = false
+			this.setSession({ connected: false })
 			this.emit('status', 'error', err.message)
 			this.emit('log', 'error', `TCP: ${err.message}`)
 		})
 
 		tcp.on('end', () => {
 			this.connectOk = false
+			this.setSession({ connected: false })
 			if (!this.destroyed) this.emit('status', 'error', 'Disconnected')
 		})
 
@@ -135,10 +144,12 @@ export class SustainClient extends EventEmitter {
 		if (address === '/sustain/reply/connect') {
 			if (body.status === 'ok') {
 				this.connectOk = true
+				this.setSession({ connected: true })
 				this.emit('status', 'ok')
 				this.emit('log', 'info', `Connected to ${this.host}:${this.port}`)
 			} else {
 				this.connectOk = false
+				this.setSession({ connected: false })
 				const reason = body.reason ?? 'bad-pin'
 				const message =
 					reason === 'locked' ? 'PIN locked — too many failed attempts' : reason === 'bad-pin' ? 'Bad PIN' : reason
@@ -174,6 +185,7 @@ export class SustainClient extends EventEmitter {
 		}
 		const data = (body.data ?? {}) as VersionData
 		const apiVersion = data.apiVersion
+		this.setSession({ apiVersion: apiVersion ?? null, version: data.version ?? null })
 		if (apiVersion != null && apiVersion !== EXPECTED_API_VERSION) {
 			this.emit(
 				'log',

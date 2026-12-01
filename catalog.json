@@ -2,13 +2,13 @@
 	"schemaVersion": 1,
 	"moduleId": "northworks-sustain",
 	"moduleVersion": "0.1.2",
-	"minCompanionVersion": "4.0.0",
+	"minCompanionVersion": "5.1.0",
 	"actions": [
 		{
-			"id": "transport_go",
-			"name": "Transport: GO",
+			"id": "transport_start",
+			"name": "Transport: Start",
 			"description": "Start / Enter — commits section cursor when set.",
-			"oscAddress": "/sustain/transport/go",
+			"oscAddress": "/sustain/transport/start",
 			"group": "transport"
 		},
 		{
@@ -23,6 +23,13 @@
 			"name": "Transport: Toggle play",
 			"description": "Toggle start/stop.",
 			"oscAddress": "/sustain/transport/toggle",
+			"group": "transport"
+		},
+		{
+			"id": "transport_startstop",
+			"name": "Transport: Start/Stop",
+			"description": "Shared Start+Stop binding (same as the Keys/MIDI one).",
+			"oscAddress": "/sustain/transport/startstop",
 			"group": "transport"
 		},
 		{
@@ -41,10 +48,71 @@
 		},
 		{
 			"id": "loop_toggle",
-			"name": "Loop: Toggle",
+			"name": "Transport: Loop",
 			"description": "Toggle section loop.",
 			"oscAddress": "/sustain/loop/toggle",
-			"group": "tracks"
+			"group": "transport"
+		},
+		{
+			"id": "jump",
+			"name": "Jump: With timing",
+			"description": "Arm/fire the cued jump with a chosen timing (section, bar, beat, now).",
+			"oscAddress": "/sustain/jump",
+			"group": "transport"
+		},
+		{
+			"id": "jump_section",
+			"name": "Jump: Queue",
+			"description": "Arm/fire the cued jump with section timing (Live Queue).",
+			"oscAddress": "/sustain/jump",
+			"group": "transport",
+			"options": {
+				"timing": "section"
+			}
+		},
+		{
+			"id": "jump_bar",
+			"name": "Jump: Next bar",
+			"description": "Arm/fire the cued jump with bar timing (Live Next bar).",
+			"oscAddress": "/sustain/jump",
+			"group": "transport",
+			"options": {
+				"timing": "bar"
+			}
+		},
+		{
+			"id": "jump_beat",
+			"name": "Jump: Next beat",
+			"description": "Arm/fire the cued jump with beat timing (Live Next beat).",
+			"oscAddress": "/sustain/jump",
+			"group": "transport",
+			"options": {
+				"timing": "beat"
+			}
+		},
+		{
+			"id": "jump_now",
+			"name": "Jump: Now",
+			"description": "Arm/fire the cued jump with now timing (Live Now).",
+			"oscAddress": "/sustain/jump",
+			"group": "transport",
+			"options": {
+				"timing": "now"
+			}
+		},
+		{
+			"id": "jump_alt_fire",
+			"name": "Jump: Second button",
+			"description": "Fire the jump with the remembered JumpAlt timing (bar / beat / now), like Live’s second Jump button.",
+			"oscAddress": "/sustain/jump",
+			"group": "transport"
+		},
+		{
+			"id": "jump_alt_set",
+			"name": "Jump: Set second button timing",
+			"description": "Set the remembered JumpAlt timing (bar / beat / now).",
+			"oscAddress": "/sustain/jump/alt",
+			"group": "transport"
 		},
 		{
 			"id": "song_focus_next",
@@ -145,7 +213,7 @@
 		},
 		{
 			"id": "pad_toggle",
-			"name": "Pad: Toggle layer",
+			"name": "Pad: Play/Stop",
 			"description": "Start/stop the pad layer.",
 			"oscAddress": "/sustain/pad/toggle",
 			"group": "pad"
@@ -236,7 +304,7 @@
 		},
 		{
 			"id": "click_toggle",
-			"name": "Click: Toggle",
+			"name": "Click: Play/Stop",
 			"description": "Start/stop the click.",
 			"oscAddress": "/sustain/click/toggle",
 			"group": "click"
@@ -254,6 +322,7 @@
 			"description": "Nudge song tempo down by 1 BPM.",
 			"oscAddress": "/sustain/tempo/nudge",
 			"group": "click",
+			"rotate": "left",
 			"options": {
 				"delta": -1
 			}
@@ -264,6 +333,7 @@
 			"description": "Nudge song tempo up by 1 BPM.",
 			"oscAddress": "/sustain/tempo/nudge",
 			"group": "click",
+			"rotate": "right",
 			"options": {
 				"delta": 1
 			}
@@ -318,6 +388,187 @@
 			"group": "mixer"
 		},
 		{
+			"id": "tracks_role_mute",
+			"name": "Mixer: Stem type mute",
+			"description": "Toggle or set mute for every stem of one role (drums, bass, vocals, …).",
+			"oscAddress": "/sustain/tracks/role/mute",
+			"group": "mixer"
+		},
+		{
+			"id": "mixer_click_gain",
+			"name": "Mixer: Click gain",
+			"description": "Set click fader gain in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/mixer/click/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "mixer_click_gain_down",
+			"name": "Mixer: Click gain −1 dB",
+			"description": "Nudge click gain down 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/click/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "mixer_click_gain_up",
+			"name": "Mixer: Click gain +1 dB",
+			"description": "Nudge click gain up 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/click/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "mixer_pad_gain",
+			"name": "Mixer: Pad gain",
+			"description": "Set pad fader gain in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/mixer/pad/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "mixer_pad_gain_down",
+			"name": "Mixer: Pad gain −1 dB",
+			"description": "Nudge pad gain down 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/pad/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "mixer_pad_gain_up",
+			"name": "Mixer: Pad gain +1 dB",
+			"description": "Nudge pad gain up 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/pad/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "mixer_master_gain",
+			"name": "Mixer: Master gain",
+			"description": "Set master fader gain in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/mixer/master/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "mixer_master_gain_down",
+			"name": "Mixer: Master gain −1 dB",
+			"description": "Nudge master gain down 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/master/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "mixer_master_gain_up",
+			"name": "Mixer: Master gain +1 dB",
+			"description": "Nudge master gain up 1 dB from the current status value.",
+			"oscAddress": "/sustain/mixer/master/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "tracks_gain",
+			"name": "Mixer: Tracks gain",
+			"description": "Set tracks fader gain in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/tracks/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "tracks_gain_down",
+			"name": "Mixer: Tracks gain −1 dB",
+			"description": "Nudge tracks gain down 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "tracks_gain_up",
+			"name": "Mixer: Tracks gain +1 dB",
+			"description": "Nudge tracks gain up 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "tracks_guide_gain",
+			"name": "Mixer: Guide gain",
+			"description": "Set guide fader gain in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/tracks/guide/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "tracks_guide_gain_down",
+			"name": "Mixer: Guide gain −1 dB",
+			"description": "Nudge guide gain down 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/guide/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "tracks_guide_gain_up",
+			"name": "Mixer: Guide gain +1 dB",
+			"description": "Nudge guide gain up 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/guide/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "tracks_role_gain",
+			"name": "Mixer: Stem type gain",
+			"description": "Set the gain of one stem role in dB (sent as linear, 1.0 = 0 dB).",
+			"oscAddress": "/sustain/tracks/role/gain",
+			"group": "mixer"
+		},
+		{
+			"id": "tracks_role_gain_down",
+			"name": "Mixer: Stem type gain −1 dB",
+			"description": "Nudge one stem role down 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/role/gain",
+			"group": "mixer",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
+		},
+		{
+			"id": "tracks_role_gain_up",
+			"name": "Mixer: Stem type gain +1 dB",
+			"description": "Nudge one stem role up 1 dB from the current status value.",
+			"oscAddress": "/sustain/tracks/role/gain",
+			"group": "mixer",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
 			"id": "tracks_play",
 			"name": "Tracks: Play",
 			"description": "Start track playback with the song.",
@@ -330,6 +581,28 @@
 			"description": "Switch Live view (workspace, session, click, pad, …).",
 			"oscAddress": "/sustain/view",
 			"group": "view"
+		},
+		{
+			"id": "view_next",
+			"name": "UI: Next view",
+			"description": "Switch to the next Live view (workspace → players → click → pad → performance → monitor).",
+			"oscAddress": "/sustain/view",
+			"group": "view",
+			"rotate": "right",
+			"options": {
+				"step": 1
+			}
+		},
+		{
+			"id": "view_prev",
+			"name": "UI: Previous view",
+			"description": "Switch to the previous Live view.",
+			"oscAddress": "/sustain/view",
+			"group": "view",
+			"rotate": "left",
+			"options": {
+				"step": -1
+			}
 		},
 		{
 			"id": "mixer_panel_toggle",
@@ -363,7 +636,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 1793568
+				"bgcolor": 1337407
 			}
 		},
 		{
@@ -375,7 +648,67 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 1402304
+				"bgcolor": 1337407
+			}
+		},
+		{
+			"id": "start_advances",
+			"name": "Start advances",
+			"description": "True when Start moves on to the next song instead of restarting.",
+			"topicField": "transport.startAdvances",
+			"group": "transport",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 1337407
+			}
+		},
+		{
+			"id": "loop",
+			"name": "Section loop on",
+			"description": "True when section loop is enabled.",
+			"topicField": "sections.loop",
+			"group": "transport",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 6766185
+			}
+		},
+		{
+			"id": "jump_waiting",
+			"name": "Jump waiting",
+			"description": "True while a jump is armed with the chosen timing (any, second button, or one timing).",
+			"topicField": "jump.waitingTiming",
+			"group": "transport",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 1337407
+			}
+		},
+		{
+			"id": "jump_alt",
+			"name": "Second Jump button is",
+			"description": "True when the remembered JumpAlt timing matches (bar / beat / now).",
+			"topicField": "jump.alt",
+			"group": "transport",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 1337407
+			}
+		},
+		{
+			"id": "section_cued",
+			"name": "Section cued",
+			"description": "True when a section is cued.",
+			"topicField": "sections.cued",
+			"group": "tracks",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 6766185
 			}
 		},
 		{
@@ -386,8 +719,8 @@
 			"group": "pad",
 			"defaultStyle": {
 				"text": "",
-				"color": 0,
-				"bgcolor": 16361509
+				"color": 16053492,
+				"bgcolor": 8015631
 			}
 		},
 		{
@@ -399,7 +732,31 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 6953882
+				"bgcolor": 4344702
+			}
+		},
+		{
+			"id": "pad_key_sounding",
+			"name": "Pad key sounding",
+			"description": "True when the chosen key is the sounding pad key.",
+			"topicField": "pad.sounding",
+			"group": "pad",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 4344702
+			}
+		},
+		{
+			"id": "pad_key_pending",
+			"name": "Pad key pending",
+			"description": "True when the chosen key is the pending pad key.",
+			"topicField": "pad.pending",
+			"group": "pad",
+			"defaultStyle": {
+				"text": "",
+				"color": 16053492,
+				"bgcolor": 8015631
 			}
 		},
 		{
@@ -411,7 +768,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 33679
+				"bgcolor": 3317957
 			}
 		},
 		{
@@ -423,19 +780,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 15690752
-			}
-		},
-		{
-			"id": "loop",
-			"name": "Section loop on",
-			"description": "True when section loop is enabled.",
-			"topicField": "sections.loop",
-			"group": "tracks",
-			"defaultStyle": {
-				"text": "",
-				"color": 16777215,
-				"bgcolor": 15690752
+				"bgcolor": 3317957
 			}
 		},
 		{
@@ -447,7 +792,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 12000284
+				"bgcolor": 15026253
 			}
 		},
 		{
@@ -459,7 +804,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 12000284
+				"bgcolor": 15026253
 			}
 		},
 		{
@@ -471,7 +816,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 12000284
+				"bgcolor": 15026253
 			}
 		},
 		{
@@ -483,7 +828,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 12000284
+				"bgcolor": 15026253
 			}
 		},
 		{
@@ -495,7 +840,31 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 12000284
+				"bgcolor": 15026253
+			}
+		},
+		{
+			"id": "role_muted",
+			"name": "Stem type muted",
+			"description": "True when the chosen stem role is muted.",
+			"topicField": "mixer.roleMuted",
+			"group": "mixer",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 15026253
+			}
+		},
+		{
+			"id": "view_active",
+			"name": "Live view is",
+			"description": "True when the chosen Live view is showing.",
+			"topicField": "view.view",
+			"group": "view",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 3223857
 			}
 		},
 		{
@@ -507,7 +876,7 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 4545124
+				"bgcolor": 3223857
 			}
 		},
 		{
@@ -519,7 +888,31 @@
 			"defaultStyle": {
 				"text": "",
 				"color": 16777215,
-				"bgcolor": 4545124
+				"bgcolor": 3223857
+			}
+		},
+		{
+			"id": "midi_inputs_any",
+			"name": "MIDI input connected",
+			"description": "True when at least one MIDI input device is present.",
+			"topicField": "midi.inputs",
+			"group": "session",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 1337407
+			}
+		},
+		{
+			"id": "midi_outputs_any",
+			"name": "MIDI output connected",
+			"description": "True when at least one MIDI output device is present.",
+			"topicField": "midi.outputs",
+			"group": "session",
+			"defaultStyle": {
+				"text": "",
+				"color": 16777215,
+				"bgcolor": 1337407
 			}
 		}
 	],
@@ -560,6 +953,69 @@
 			"group": "song"
 		},
 		{
+			"id": "song_bpm_sig",
+			"name": "Focused song BPM · signature",
+			"description": "BPM and signature, e.g. “82 · 4/4”.",
+			"sample": "82 · 4/4",
+			"group": "song"
+		},
+		{
+			"id": "song_meta",
+			"name": "Focused song details",
+			"description": "BPM, key and signature, e.g. “82 BPM · C · 4/4”.",
+			"sample": "82 BPM · C · 4/4",
+			"group": "song"
+		},
+		{
+			"id": "playing_row",
+			"name": "Playing song index",
+			"description": "1-based playing row (0 when idle).",
+			"sample": "2",
+			"group": "song"
+		},
+		{
+			"id": "playing_title",
+			"name": "Playing song title",
+			"description": "Title of the playing song (empty when idle).",
+			"sample": "Hosanna",
+			"group": "song"
+		},
+		{
+			"id": "playing_bpm",
+			"name": "Playing song BPM",
+			"description": "BPM of the playing song.",
+			"sample": "122",
+			"group": "song"
+		},
+		{
+			"id": "playing_key",
+			"name": "Playing song key",
+			"description": "Key of the playing song.",
+			"sample": "C",
+			"group": "song"
+		},
+		{
+			"id": "playing_sig",
+			"name": "Playing song signature",
+			"description": "Time signature of the playing song.",
+			"sample": "4/4",
+			"group": "song"
+		},
+		{
+			"id": "playing_bpm_sig",
+			"name": "Playing song BPM · signature",
+			"description": "BPM and signature of the playing song.",
+			"sample": "122 · 4/4",
+			"group": "song"
+		},
+		{
+			"id": "playing_meta",
+			"name": "Playing song details",
+			"description": "BPM, key and signature of the playing song.",
+			"sample": "122 BPM · C · 4/4",
+			"group": "song"
+		},
+		{
 			"id": "setlist_name",
 			"name": "Open setlist name",
 			"description": "Name of the open setlist.",
@@ -574,10 +1030,101 @@
 			"group": "song"
 		},
 		{
+			"id": "playing",
+			"name": "Playing",
+			"description": "true/false while transport is playing.",
+			"sample": "false",
+			"group": "transport"
+		},
+		{
+			"id": "focused_row",
+			"name": "Focused row",
+			"description": "1-based focused setlist row (0 when empty).",
+			"sample": "3",
+			"group": "transport"
+		},
+		{
+			"id": "start_advances",
+			"name": "Start advances",
+			"description": "true/false when Start moves on to the next song.",
+			"sample": "false",
+			"group": "transport"
+		},
+		{
+			"id": "armed",
+			"name": "Armed",
+			"description": "true/false when Live is armed.",
+			"sample": "true",
+			"group": "transport"
+		},
+		{
+			"id": "armed_reason",
+			"name": "Armed reason",
+			"description": "Why Live is armed or not (ok, not-live, mapping-mode, …).",
+			"sample": "ok",
+			"group": "transport"
+		},
+		{
+			"id": "jump_waiting",
+			"name": "Jump waiting timing",
+			"description": "Armed jump timing (section, bar, beat, now) or empty.",
+			"sample": "bar",
+			"group": "transport"
+		},
+		{
+			"id": "jump_waiting_label",
+			"name": "Jump waiting label",
+			"description": "Armed jump as Live labels it (Queue, Next bar, …) or empty.",
+			"sample": "Next bar",
+			"group": "transport"
+		},
+		{
+			"id": "jump_alt",
+			"name": "Second Jump timing",
+			"description": "Remembered JumpAlt timing (bar, beat, now).",
+			"sample": "bar",
+			"group": "transport"
+		},
+		{
+			"id": "jump_alt_label",
+			"name": "Second Jump label",
+			"description": "Second Jump button label (Next bar, Next beat, Now).",
+			"sample": "Next bar",
+			"group": "transport"
+		},
+		{
+			"id": "jump_countdown",
+			"name": "Jump countdown",
+			"description": "Countdown label while a jump waits, e.g. “4 bars”.",
+			"sample": "2 bars",
+			"group": "transport"
+		},
+		{
+			"id": "jump_countdown_bars",
+			"name": "Jump countdown (bars)",
+			"description": "Whole bars left before the jump, or empty.",
+			"sample": "2",
+			"group": "transport"
+		},
+		{
+			"id": "jump_countdown_beats",
+			"name": "Jump countdown (beats)",
+			"description": "Beats left before the jump, or empty.",
+			"sample": "7",
+			"group": "transport"
+		},
+		{
 			"id": "section_current_name",
 			"name": "Current section name",
 			"description": "Name of the playing/current section.",
 			"sample": "verse",
+			"group": "tracks"
+		},
+		{
+			"id": "section_current_index",
+			"name": "Current section index",
+			"description": "1-based current section (0 when none).",
+			"sample": "2",
 			"group": "tracks"
 		},
 		{
@@ -588,10 +1135,31 @@
 			"group": "tracks"
 		},
 		{
+			"id": "section_cursor_index",
+			"name": "Section cursor index",
+			"description": "1-based section cursor (0 when none).",
+			"sample": "3",
+			"group": "tracks"
+		},
+		{
 			"id": "section_cued_name",
 			"name": "Cued section name",
 			"description": "Name of the cued section.",
-			"sample": "",
+			"sample": "bridge",
+			"group": "tracks"
+		},
+		{
+			"id": "section_cued_index",
+			"name": "Cued section index",
+			"description": "1-based cued section (0 when none).",
+			"sample": "5",
+			"group": "tracks"
+		},
+		{
+			"id": "loop",
+			"name": "Loop",
+			"description": "true/false when section loop is on.",
+			"sample": "false",
 			"group": "tracks"
 		},
 		{
@@ -609,17 +1177,458 @@
 			"group": "pad"
 		},
 		{
-			"id": "armed_reason",
-			"name": "Armed reason",
-			"description": "Why Live is armed or not.",
-			"sample": "ok",
-			"group": "transport"
+			"id": "pad_pair",
+			"name": "Pad sounding → pending",
+			"description": "Sounding key, plus the pending key when it differs (“F → A”).",
+			"sample": "F → A",
+			"group": "pad"
+		},
+		{
+			"id": "pad_running",
+			"name": "Pad running",
+			"description": "true/false while the pad layer is on.",
+			"sample": "true",
+			"group": "pad"
+		},
+		{
+			"id": "pad_pending_differs",
+			"name": "Pad pending differs",
+			"description": "true/false when pending ≠ sounding.",
+			"sample": "true",
+			"group": "pad"
+		},
+		{
+			"id": "click_running",
+			"name": "Click running",
+			"description": "true/false while the click is running.",
+			"sample": "false",
+			"group": "click"
+		},
+		{
+			"id": "click_bpm",
+			"name": "Click BPM",
+			"description": "Live click tempo (may differ from the song after a nudge or tap).",
+			"sample": "84",
+			"group": "click"
+		},
+		{
+			"id": "accents",
+			"name": "Accents",
+			"description": "true/false when click accents are on.",
+			"sample": "true",
+			"group": "click"
+		},
+		{
+			"id": "click_muted",
+			"name": "Click muted",
+			"description": "true/false when click is muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_click",
+			"name": "Click gain (dB)",
+			"description": "Click fader gain in dB (1 decimal, -inf when off).",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_click",
+			"name": "Click level (dBFS)",
+			"description": "Click post-fader peak in whole dBFS (−60 = silent).",
+			"sample": "-18",
+			"group": "mixer"
+		},
+		{
+			"id": "pad_muted",
+			"name": "Pad muted",
+			"description": "true/false when pad is muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_pad",
+			"name": "Pad gain (dB)",
+			"description": "Pad fader gain in dB (1 decimal, -inf when off).",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_pad",
+			"name": "Pad level (dBFS)",
+			"description": "Pad post-fader peak in whole dBFS (−60 = silent).",
+			"sample": "-18",
+			"group": "mixer"
+		},
+		{
+			"id": "master_muted",
+			"name": "Master muted",
+			"description": "true/false when master is muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_master",
+			"name": "Master gain (dB)",
+			"description": "Master fader gain in dB (1 decimal, -inf when off).",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_master",
+			"name": "Master level (dBFS)",
+			"description": "Master post-fader peak in whole dBFS (−60 = silent).",
+			"sample": "-18",
+			"group": "mixer"
+		},
+		{
+			"id": "tracks_muted",
+			"name": "Tracks muted",
+			"description": "true/false when tracks is muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_tracks",
+			"name": "Tracks gain (dB)",
+			"description": "Tracks fader gain in dB (1 decimal, -inf when off).",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_tracks",
+			"name": "Tracks level (dBFS)",
+			"description": "Tracks post-fader peak in whole dBFS (−60 = silent).",
+			"sample": "-18",
+			"group": "mixer"
+		},
+		{
+			"id": "guide_muted",
+			"name": "Guide muted",
+			"description": "true/false when guide is muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_guide",
+			"name": "Guide gain (dB)",
+			"description": "Guide fader gain in dB (1 decimal, -inf when off).",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_guide",
+			"name": "Guide level (dBFS)",
+			"description": "Guide post-fader peak in whole dBFS (−60 = silent).",
+			"sample": "-18",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_drums",
+			"name": "Drums muted",
+			"description": "true/false when drums stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_drums",
+			"name": "Drums gain (dB)",
+			"description": "Drums stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_drums",
+			"name": "Drums level (dBFS)",
+			"description": "Drums stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_percussion",
+			"name": "Percussion muted",
+			"description": "true/false when percussion stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_percussion",
+			"name": "Percussion gain (dB)",
+			"description": "Percussion stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_percussion",
+			"name": "Percussion level (dBFS)",
+			"description": "Percussion stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_bass",
+			"name": "Bass muted",
+			"description": "true/false when bass stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_bass",
+			"name": "Bass gain (dB)",
+			"description": "Bass stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_bass",
+			"name": "Bass level (dBFS)",
+			"description": "Bass stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_piano",
+			"name": "Piano muted",
+			"description": "true/false when piano stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_piano",
+			"name": "Piano gain (dB)",
+			"description": "Piano stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_piano",
+			"name": "Piano level (dBFS)",
+			"description": "Piano stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_keys",
+			"name": "Keys muted",
+			"description": "true/false when keys stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_keys",
+			"name": "Keys gain (dB)",
+			"description": "Keys stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_keys",
+			"name": "Keys level (dBFS)",
+			"description": "Keys stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_synth",
+			"name": "Synth muted",
+			"description": "true/false when synth stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_synth",
+			"name": "Synth gain (dB)",
+			"description": "Synth stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_synth",
+			"name": "Synth level (dBFS)",
+			"description": "Synth stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_fx",
+			"name": "FX muted",
+			"description": "true/false when fx stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_fx",
+			"name": "FX gain (dB)",
+			"description": "FX stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_fx",
+			"name": "FX level (dBFS)",
+			"description": "FX stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_electric_guitar",
+			"name": "Electric guitar muted",
+			"description": "true/false when electric guitar stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_electric_guitar",
+			"name": "Electric guitar gain (dB)",
+			"description": "Electric guitar stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_electric_guitar",
+			"name": "Electric guitar level (dBFS)",
+			"description": "Electric guitar stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_acoustic_guitar",
+			"name": "Acoustic guitar muted",
+			"description": "true/false when acoustic guitar stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_acoustic_guitar",
+			"name": "Acoustic guitar gain (dB)",
+			"description": "Acoustic guitar stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_acoustic_guitar",
+			"name": "Acoustic guitar level (dBFS)",
+			"description": "Acoustic guitar stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_vocals",
+			"name": "Vocals muted",
+			"description": "true/false when vocals stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_vocals",
+			"name": "Vocals gain (dB)",
+			"description": "Vocals stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_vocals",
+			"name": "Vocals level (dBFS)",
+			"description": "Vocals stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_backing_vocals",
+			"name": "Backing vocals muted",
+			"description": "true/false when backing vocals stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_backing_vocals",
+			"name": "Backing vocals gain (dB)",
+			"description": "Backing vocals stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_backing_vocals",
+			"name": "Backing vocals level (dBFS)",
+			"description": "Backing vocals stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_strings",
+			"name": "Strings muted",
+			"description": "true/false when strings stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_strings",
+			"name": "Strings gain (dB)",
+			"description": "Strings stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_strings",
+			"name": "Strings level (dBFS)",
+			"description": "Strings stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_other",
+			"name": "Other muted",
+			"description": "true/false when other stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_other",
+			"name": "Other gain (dB)",
+			"description": "Other stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_other",
+			"name": "Other level (dBFS)",
+			"description": "Other stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
+		},
+		{
+			"id": "role_muted_reference",
+			"name": "Reference muted",
+			"description": "true/false when reference stems are muted.",
+			"sample": "false",
+			"group": "mixer"
+		},
+		{
+			"id": "gain_role_reference",
+			"name": "Reference gain (dB)",
+			"description": "Reference stem gain in dB.",
+			"sample": "0.0",
+			"group": "mixer"
+		},
+		{
+			"id": "level_role_reference",
+			"name": "Reference level (dBFS)",
+			"description": "Reference stem peak in whole dBFS (−60 = silent or absent).",
+			"sample": "-24",
+			"group": "mixer"
 		},
 		{
 			"id": "view",
 			"name": "Current view",
 			"description": "Active Live view id.",
 			"sample": "workspace",
+			"group": "view"
+		},
+		{
+			"id": "view_label",
+			"name": "Current view label",
+			"description": "Active Live view as sustain labels it.",
+			"sample": "Workspace",
 			"group": "view"
 		},
 		{
@@ -637,202 +1646,2003 @@
 			"group": "view"
 		},
 		{
-			"id": "playing",
-			"name": "Playing",
-			"description": "true/false while transport is playing.",
-			"sample": "false",
-			"group": "transport"
+			"id": "midi_inputs",
+			"name": "MIDI inputs",
+			"description": "Names of connected MIDI inputs, comma separated.",
+			"sample": "Pad, nanoKEY",
+			"group": "session"
 		},
 		{
-			"id": "armed",
-			"name": "Armed",
-			"description": "true/false when Live is armed.",
+			"id": "midi_outputs",
+			"name": "MIDI outputs",
+			"description": "Names of connected MIDI outputs, comma separated.",
+			"sample": "IAC Bus 1",
+			"group": "session"
+		},
+		{
+			"id": "midi_in_count",
+			"name": "MIDI input count",
+			"description": "Number of MIDI input devices.",
+			"sample": "2",
+			"group": "session"
+		},
+		{
+			"id": "midi_out_count",
+			"name": "MIDI output count",
+			"description": "Number of MIDI output devices.",
+			"sample": "1",
+			"group": "session"
+		},
+		{
+			"id": "midi_last_patch",
+			"name": "Last MIDI patch",
+			"description": "Output patch that sent most recently.",
+			"sample": "Keys",
+			"group": "session"
+		},
+		{
+			"id": "midi_last_message",
+			"name": "Last MIDI message",
+			"description": "Most recent output message, e.g. “PC 12”.",
+			"sample": "PC 12",
+			"group": "session"
+		},
+		{
+			"id": "subscriber_count",
+			"name": "OSC subscribers",
+			"description": "Number of subscribed OSC (TCP) clients.",
+			"sample": "1",
+			"group": "session"
+		},
+		{
+			"id": "api_version",
+			"name": "sustain API version",
+			"description": "apiVersion from /sustain/version.",
+			"sample": "1",
+			"group": "session"
+		},
+		{
+			"id": "sustain_version",
+			"name": "sustain version",
+			"description": "Desktop app version from /sustain/version.",
+			"sample": "1.8.0",
+			"group": "session"
+		},
+		{
+			"id": "connected",
+			"name": "Connected",
+			"description": "true/false when authenticated to sustain.",
 			"sample": "true",
-			"group": "transport"
+			"group": "session"
 		}
 	],
 	"presets": [
 		{
-			"id": "go",
-			"name": "GO",
+			"id": "start",
+			"name": "Start",
 			"style": {
-				"text": "GO",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 3046706
+				"text": "Start",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"transport_go"
+				"transport_start"
 			],
 			"feedbackIds": [
 				"playing"
 			],
-			"group": "transport"
+			"group": "transport",
+			"description": "Start / Enter (commits the section cursor when set). Lit while playing."
 		},
 		{
 			"id": "stop",
 			"name": "Stop",
 			"style": {
 				"text": "Stop",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 12986408
+				"size": "14",
+				"color": 15372157,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"transport_stop"
 			],
-			"feedbackIds": [],
-			"group": "transport"
-		},
-		{
-			"id": "toggle",
-			"name": "Toggle play",
-			"style": {
-				"text": "Play\\nPause",
-				"size": "14",
-				"color": 16777215,
-				"bgcolor": 3622735
-			},
-			"actionIds": [
-				"transport_toggle"
-			],
 			"feedbackIds": [
 				"playing"
 			],
-			"group": "transport"
+			"group": "transport",
+			"description": "Stop playback. Lit while something plays."
 		},
 		{
-			"id": "song_prev",
-			"name": "Song ◀",
+			"id": "prev",
+			"name": "Prev",
 			"style": {
-				"text": "◀",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 4545124
-			},
-			"actionIds": [
-				"song_focus_prev"
-			],
-			"feedbackIds": [],
-			"group": "song"
-		},
-		{
-			"id": "song_next",
-			"name": "Song ▶",
-			"style": {
-				"text": "▶",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 4545124
-			},
-			"actionIds": [
-				"song_focus_next"
-			],
-			"feedbackIds": [],
-			"group": "song"
-		},
-		{
-			"id": "song_display",
-			"name": "Song title (commit)",
-			"style": {
-				"text": "$(northworks-sustain:song_title)",
+				"text": "Prev",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 2503224
+				"color": 16053492,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"transport_go"
+				"transport_prev"
+			],
+			"feedbackIds": [],
+			"group": "transport",
+			"description": "Previous setlist row."
+		},
+		{
+			"id": "next",
+			"name": "Next",
+			"style": {
+				"text": "Next",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"transport_next"
+			],
+			"feedbackIds": [],
+			"group": "transport",
+			"description": "Next setlist row."
+		},
+		{
+			"id": "loop",
+			"name": "Loop",
+			"style": {
+				"text": "Loop",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"loop_toggle"
 			],
 			"feedbackIds": [
-				"playing"
+				"loop"
 			],
-			"group": "song",
-			"description": "Shows focused song; press = GO."
+			"group": "transport",
+			"description": "Toggle section loop. Lit while on."
 		},
 		{
-			"id": "section_prev",
-			"name": "Section ◀",
+			"id": "queue",
+			"name": "Queue",
 			"style": {
-				"text": "◀",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 6111287
-			},
-			"actionIds": [
-				"section_focus_prev"
-			],
-			"feedbackIds": [],
-			"group": "tracks"
-		},
-		{
-			"id": "section_next",
-			"name": "Section ▶",
-			"style": {
-				"text": "▶",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 6111287
-			},
-			"actionIds": [
-				"section_focus_next"
-			],
-			"feedbackIds": [],
-			"group": "tracks"
-		},
-		{
-			"id": "section_display",
-			"name": "Section cursor (commit)",
-			"style": {
-				"text": "$(northworks-sustain:section_cursor_name)",
+				"text": "Queue",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 4073251
+				"color": 10004202,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"section_commit"
+				"jump_section"
 			],
-			"feedbackIds": [],
-			"group": "tracks",
-			"description": "Shows section cursor; press = commit."
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Jump at the end of the playing section. Lit while queued."
+		},
+		{
+			"id": "next_bar",
+			"name": "Next bar",
+			"style": {
+				"text": "Next bar",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"jump_bar"
+			],
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Jump on the next bar line. Lit while waiting."
+		},
+		{
+			"id": "next_beat",
+			"name": "Next beat",
+			"style": {
+				"text": "Next beat",
+				"size": "14",
+				"color": 16235348,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"jump_beat"
+			],
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Jump on the next beat. Lit while waiting."
+		},
+		{
+			"id": "now",
+			"name": "Now",
+			"style": {
+				"text": "Now",
+				"size": "14",
+				"color": 15372157,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"jump_now"
+			],
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Jump as soon as possible. Lit while waiting."
+		},
+		{
+			"id": "jump_alt",
+			"name": "Second Jump",
+			"style": {
+				"text": "$(northworks-sustain:jump_alt_label)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"jump_alt_fire"
+			],
+			"feedbackIds": [
+				"jump_alt",
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Follows sustain’s second Jump button (Next bar / beat / Now); press fires it."
 		},
 		{
 			"id": "pad_prev",
-			"name": "Pad ◀",
+			"name": "Pad key ◀",
 			"style": {
-				"text": "◀",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 6953882
+				"text": "Key",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"pad_pending_prev"
 			],
 			"feedbackIds": [],
-			"group": "pad"
-		},
-		{
-			"id": "pad_next",
-			"name": "Pad ▶",
-			"style": {
-				"text": "▶",
-				"size": "24",
-				"color": 16777215,
-				"bgcolor": 6953882
-			},
-			"actionIds": [
-				"pad_pending_next"
-			],
-			"feedbackIds": [],
-			"group": "pad"
+			"group": "pad",
+			"description": "Pending pad key down a semitone."
 		},
 		{
 			"id": "pad_display",
 			"name": "Pad pending (commit)",
 			"style": {
-				"text": "$(northworks-sustain:pad_pending)",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 4854924
+				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\n$(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_commit"
+			],
+			"feedbackIds": [
+				"pad_running",
+				"pad_pending_differs"
+			],
+			"group": "pad",
+			"description": "Shows the pending key; press commits it. Amber when it differs from the sounding key."
+		},
+		{
+			"id": "pad_next",
+			"name": "Pad key ▶",
+			"style": {
+				"text": "Key",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_pending_next"
+			],
+			"feedbackIds": [],
+			"group": "pad",
+			"description": "Pending pad key up a semitone."
+		},
+		{
+			"id": "pad_play_stop",
+			"name": "Pad Play/Stop",
+			"style": {
+				"text": "Pad",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_toggle"
+			],
+			"feedbackIds": [
+				"pad_running"
+			],
+			"group": "pad",
+			"description": "Start/stop the pad layer; Play turns into Stop while it runs."
+		},
+		{
+			"id": "pad_key_c",
+			"name": "Pad C",
+			"style": {
+				"text": "PAD\\nC",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the C pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_cs",
+			"name": "Pad C#",
+			"style": {
+				"text": "PAD\\nC#",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the C# pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_d",
+			"name": "Pad D",
+			"style": {
+				"text": "PAD\\nD",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the D pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_ds",
+			"name": "Pad D#",
+			"style": {
+				"text": "PAD\\nD#",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the D# pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_e",
+			"name": "Pad E",
+			"style": {
+				"text": "PAD\\nE",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the E pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_f",
+			"name": "Pad F",
+			"style": {
+				"text": "PAD\\nF",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the F pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_fs",
+			"name": "Pad F#",
+			"style": {
+				"text": "PAD\\nF#",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the F# pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_g",
+			"name": "Pad G",
+			"style": {
+				"text": "PAD\\nG",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the G pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_gs",
+			"name": "Pad G#",
+			"style": {
+				"text": "PAD\\nG#",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the G# pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_a",
+			"name": "Pad A",
+			"style": {
+				"text": "PAD\\nA",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the A pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_as",
+			"name": "Pad A#",
+			"style": {
+				"text": "PAD\\nA#",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the A# pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "pad_key_b",
+			"name": "Pad B",
+			"style": {
+				"text": "PAD\\nB",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_key"
+			],
+			"feedbackIds": [
+				"pad_key_pending",
+				"pad_key_sounding"
+			],
+			"group": "pad",
+			"description": "Play the B pad now. Lit while sounding; amber when pending."
+		},
+		{
+			"id": "click_play_stop",
+			"name": "Click Play/Stop",
+			"style": {
+				"text": "Click",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"click_toggle"
+			],
+			"feedbackIds": [
+				"click_running"
+			],
+			"group": "click",
+			"description": "Start/stop the click; Play turns into Stop while it runs."
+		},
+		{
+			"id": "accents",
+			"name": "Accents",
+			"style": {
+				"text": "Accents",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"accents_toggle"
+			],
+			"feedbackIds": [
+				"accents"
+			],
+			"group": "click",
+			"description": "Toggle the click accent pattern. Lit while on."
+		},
+		{
+			"id": "tempo_down",
+			"name": "Tempo −",
+			"style": {
+				"text": "Tempo",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tempo_nudge_down"
+			],
+			"feedbackIds": [],
+			"group": "click",
+			"description": "Nudge song tempo down 1 BPM."
+		},
+		{
+			"id": "tempo_up",
+			"name": "Tempo +",
+			"style": {
+				"text": "Tempo",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tempo_nudge_up"
+			],
+			"feedbackIds": [],
+			"group": "click",
+			"description": "Nudge song tempo up 1 BPM."
+		},
+		{
+			"id": "tap",
+			"name": "Tap tempo",
+			"style": {
+				"text": "TAP\\n$(northworks-sustain:click_bpm)\\nBPM",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tempo_tap"
+			],
+			"feedbackIds": [
+				"click_running"
+			],
+			"group": "click",
+			"description": "Tap tempo; shows the live click BPM."
+		},
+		{
+			"id": "mute_click",
+			"name": "Mute click",
+			"style": {
+				"text": "Click",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_click_mute"
+			],
+			"feedbackIds": [
+				"click_muted"
+			],
+			"group": "mixer",
+			"description": "Click mute with a post-fader meter; press toggles mute."
+		},
+		{
+			"id": "mute_pad",
+			"name": "Mute pad",
+			"style": {
+				"text": "Pad",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_pad_mute"
+			],
+			"feedbackIds": [
+				"pad_muted"
+			],
+			"group": "mixer",
+			"description": "Pad mute with a post-fader meter; press toggles mute."
+		},
+		{
+			"id": "mute_master",
+			"name": "Mute master",
+			"style": {
+				"text": "Master",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_master_mute"
+			],
+			"feedbackIds": [
+				"master_muted"
+			],
+			"group": "mixer",
+			"description": "Master mute with a post-fader meter; press toggles mute."
+		},
+		{
+			"id": "mute_tracks",
+			"name": "Mute tracks",
+			"style": {
+				"text": "Tracks",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_mute"
+			],
+			"feedbackIds": [
+				"tracks_muted"
+			],
+			"group": "mixer",
+			"description": "Tracks mute with a post-fader meter; press toggles mute."
+		},
+		{
+			"id": "mute_guide",
+			"name": "Mute guide",
+			"style": {
+				"text": "Guide",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_guide_mute"
+			],
+			"feedbackIds": [
+				"guide_muted"
+			],
+			"group": "mixer",
+			"description": "Guide mute with a post-fader meter; press toggles mute."
+		},
+		{
+			"id": "mute_stem_type",
+			"name": "Mute stem type",
+			"style": {
+				"text": "$(local:label)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_role_mute"
+			],
+			"feedbackIds": [
+				"role_muted"
+			],
+			"group": "mixer",
+			"description": "Mute every stem of one role (drums, bass, vocals, …) with its meter. Pick the role in the preset list."
+		},
+		{
+			"id": "view_workspace",
+			"name": "View: Workspace",
+			"style": {
+				"text": "Workspace",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Workspace view in Live. Lit while it shows."
+		},
+		{
+			"id": "view_session",
+			"name": "View: Players",
+			"style": {
+				"text": "Players",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Players view in Live. Lit while it shows."
+		},
+		{
+			"id": "view_click",
+			"name": "View: Click",
+			"style": {
+				"text": "Click",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Click view in Live. Lit while it shows."
+		},
+		{
+			"id": "view_pad",
+			"name": "View: Pad",
+			"style": {
+				"text": "Pad",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Pad view in Live. Lit while it shows."
+		},
+		{
+			"id": "view_performance",
+			"name": "View: Performance",
+			"style": {
+				"text": "Performance",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Performance view in Live. Lit while it shows."
+		},
+		{
+			"id": "view_monitor",
+			"name": "View: Monitor",
+			"style": {
+				"text": "Monitor",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Monitor view in Live. Lit while it shows."
+		},
+		{
+			"id": "rotary_pad",
+			"name": "Dial: Pad key",
+			"style": {
+				"text": "PAD\\n$(northworks-sustain:pad_pending)\\nnow $(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"pad_commit",
+				"pad_pending_prev",
+				"pad_pending_next"
+			],
+			"feedbackIds": [
+				"pad_running",
+				"pad_pending_differs"
+			],
+			"group": "pad",
+			"description": "Turn = pending key ±1 semitone, press = commit. Shows pending over sounding; amber when they differ."
+		},
+		{
+			"id": "rotary_tempo",
+			"name": "Dial: Tempo",
+			"style": {
+				"text": "TEMPO\\n$(northworks-sustain:song_bpm)\\n$(northworks-sustain:song_sig)",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tempo_tap",
+				"tempo_nudge_down",
+				"tempo_nudge_up"
+			],
+			"feedbackIds": [
+				"click_running"
+			],
+			"group": "click",
+			"description": "Turn = tempo ±1 BPM, press = tap. Shows the song BPM and signature."
+		},
+		{
+			"id": "rotary_section",
+			"name": "Dial: Section",
+			"style": {
+				"text": "SECTION\\n$(northworks-sustain:section_cursor_name)\\nnow $(northworks-sustain:section_current_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"section_commit",
+				"section_focus_prev",
+				"section_focus_next"
+			],
+			"feedbackIds": [
+				"loop"
+			],
+			"group": "tracks",
+			"description": "Turn = walk the section cursor, press = commit. Amber while the cursor differs from the playing section."
+		},
+		{
+			"id": "rotary_song",
+			"name": "Dial: Song",
+			"style": {
+				"text": "SONG $(northworks-sustain:song_index)\\n$(northworks-sustain:song_title)\\n▶ $(northworks-sustain:playing_title)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"transport_start",
+				"song_focus_prev",
+				"song_focus_next"
+			],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Turn = focus song, press = Start. Shows the focused song over the playing one; amber when they differ."
+		},
+		{
+			"id": "rotary_view",
+			"name": "Dial: View",
+			"style": {
+				"text": "VIEW\\n$(northworks-sustain:view_label)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch",
+				"view_prev",
+				"view_next"
+			],
+			"feedbackIds": [],
+			"group": "view",
+			"description": "Turn = cycle Live views, press = back to Workspace."
+		},
+		{
+			"id": "rotary_level_click",
+			"name": "Dial: Click level",
+			"style": {
+				"text": "CLICK\\n$(northworks-sustain:gain_click) dB",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_click_mute",
+				"mixer_click_gain_down",
+				"mixer_click_gain_up"
+			],
+			"feedbackIds": [
+				"click_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = click gain ±1 dB, press = mute. Shows gain and the post-fader meter."
+		},
+		{
+			"id": "rotary_level_pad",
+			"name": "Dial: Pad level",
+			"style": {
+				"text": "PAD\\n$(northworks-sustain:gain_pad) dB",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_pad_mute",
+				"mixer_pad_gain_down",
+				"mixer_pad_gain_up"
+			],
+			"feedbackIds": [
+				"pad_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = pad gain ±1 dB, press = mute. Shows gain and the post-fader meter."
+		},
+		{
+			"id": "rotary_level_master",
+			"name": "Dial: Master level",
+			"style": {
+				"text": "MASTER\\n$(northworks-sustain:gain_master) dB",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"mixer_master_mute",
+				"mixer_master_gain_down",
+				"mixer_master_gain_up"
+			],
+			"feedbackIds": [
+				"master_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = master gain ±1 dB, press = mute. Shows gain and the post-fader meter."
+		},
+		{
+			"id": "rotary_level_tracks",
+			"name": "Dial: Tracks level",
+			"style": {
+				"text": "TRACKS\\n$(northworks-sustain:gain_tracks) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_mute",
+				"tracks_gain_down",
+				"tracks_gain_up"
+			],
+			"feedbackIds": [
+				"tracks_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = tracks gain ±1 dB, press = mute. Shows gain and the post-fader meter."
+		},
+		{
+			"id": "rotary_level_guide",
+			"name": "Dial: Guide level",
+			"style": {
+				"text": "GUIDE\\n$(northworks-sustain:gain_guide) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_guide_mute",
+				"tracks_guide_gain_down",
+				"tracks_guide_gain_up"
+			],
+			"feedbackIds": [
+				"guide_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = guide gain ±1 dB, press = mute. Shows gain and the post-fader meter."
+		},
+		{
+			"id": "rotary_level_stem",
+			"name": "Dial: Stem type level",
+			"style": {
+				"text": "$(local:label)\\n$(local:gain) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"tracks_role_mute",
+				"tracks_role_gain_down",
+				"tracks_role_gain_up"
+			],
+			"feedbackIds": [
+				"role_muted"
+			],
+			"group": "mixer",
+			"description": "Turn = gain ±1 dB for one stem role, press = mute it. Pick the role in the preset list."
+		},
+		{
+			"id": "fb_focused_title",
+			"name": "FOCUSED title",
+			"style": {
+				"text": "FOCUSED\\n$(northworks-sustain:song_title)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Title of the focused song."
+		},
+		{
+			"id": "fb_focused_index",
+			"name": "FOCUSED index",
+			"style": {
+				"text": "FOCUSED #\\n$(northworks-sustain:song_index)\\nof $(northworks-sustain:setlist_song_count)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Setlist position of the focused song."
+		},
+		{
+			"id": "fb_focused_bpm",
+			"name": "FOCUSED BPM",
+			"style": {
+				"text": "BPM\\n$(northworks-sustain:song_bpm)\\nfocused",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Song BPM of the focused song (not the live click tempo)."
+		},
+		{
+			"id": "fb_focused_key",
+			"name": "FOCUSED key",
+			"style": {
+				"text": "KEY\\n$(northworks-sustain:song_key)\\nfocused",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Key of the focused song."
+		},
+		{
+			"id": "fb_focused_sig",
+			"name": "FOCUSED signature",
+			"style": {
+				"text": "SIG\\n$(northworks-sustain:song_sig)\\nfocused",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Time signature of the focused song."
+		},
+		{
+			"id": "fb_focused_bpm_sig",
+			"name": "FOCUSED BPM · sig",
+			"style": {
+				"text": "FOCUSED\\n$(northworks-sustain:song_bpm_sig)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "BPM and signature of the focused song."
+		},
+		{
+			"id": "fb_focused_full",
+			"name": "FOCUSED song",
+			"style": {
+				"text": "FOCUSED\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:song_meta)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Title with BPM, key and signature of the focused song."
+		},
+		{
+			"id": "fb_playing_title",
+			"name": "PLAYING title",
+			"style": {
+				"text": "PLAYING\\n$(northworks-sustain:playing_title)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Title of the playing song."
+		},
+		{
+			"id": "fb_playing_index",
+			"name": "PLAYING index",
+			"style": {
+				"text": "PLAYING #\\n$(northworks-sustain:playing_row)\\nof $(northworks-sustain:setlist_song_count)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Setlist position of the playing song."
+		},
+		{
+			"id": "fb_playing_bpm",
+			"name": "PLAYING BPM",
+			"style": {
+				"text": "BPM\\n$(northworks-sustain:playing_bpm)\\nplaying",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Song BPM of the playing song (not the live click tempo)."
+		},
+		{
+			"id": "fb_playing_key",
+			"name": "PLAYING key",
+			"style": {
+				"text": "KEY\\n$(northworks-sustain:playing_key)\\nplaying",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Key of the playing song."
+		},
+		{
+			"id": "fb_playing_sig",
+			"name": "PLAYING signature",
+			"style": {
+				"text": "SIG\\n$(northworks-sustain:playing_sig)\\nplaying",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Time signature of the playing song."
+		},
+		{
+			"id": "fb_playing_bpm_sig",
+			"name": "PLAYING BPM · sig",
+			"style": {
+				"text": "PLAYING\\n$(northworks-sustain:playing_bpm_sig)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "BPM and signature of the playing song."
+		},
+		{
+			"id": "fb_playing_full",
+			"name": "PLAYING song",
+			"style": {
+				"text": "PLAYING\\n$(northworks-sustain:playing_title)\\n$(northworks-sustain:playing_meta)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Title with BPM, key and signature of the playing song."
+		},
+		{
+			"id": "fb_setlist_name",
+			"name": "Setlist name",
+			"style": {
+				"text": "SETLIST\\n$(northworks-sustain:setlist_name)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Name of the open setlist."
+		},
+		{
+			"id": "fb_setlist_count",
+			"name": "Setlist song count",
+			"style": {
+				"text": "SONGS\\n$(northworks-sustain:setlist_song_count)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Number of songs in the open setlist."
+		},
+		{
+			"id": "fb_focus_play_mismatch",
+			"name": "Focused vs playing",
+			"style": {
+				"text": "NEXT UP\\n$(northworks-sustain:song_title)\\n▶ $(northworks-sustain:playing_title)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Focused song over the playing one; amber while they differ."
+		},
+		{
+			"id": "fb_section_current",
+			"name": "Current section",
+			"style": {
+				"text": "SECTION\\n$(northworks-sustain:section_current_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "tracks",
+			"description": "Name of the playing section."
+		},
+		{
+			"id": "fb_section_current_index",
+			"name": "Current section index",
+			"style": {
+				"text": "SECTION #\\n$(northworks-sustain:section_current_index)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "tracks",
+			"description": "1-based index of the playing section."
+		},
+		{
+			"id": "fb_section_cued",
+			"name": "Cued section",
+			"style": {
+				"text": "CUED\\n$(northworks-sustain:section_cued_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"section_cued"
+			],
+			"group": "tracks",
+			"description": "Name of the cued section; lit while one is cued."
+		},
+		{
+			"id": "fb_section_cursor",
+			"name": "Section cursor",
+			"style": {
+				"text": "CURSOR\\n$(northworks-sustain:section_cursor_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "tracks",
+			"description": "Name under the section cursor; amber while it differs from the playing section."
+		},
+		{
+			"id": "fb_section_loop",
+			"name": "Loop state",
+			"style": {
+				"text": "LOOP\\n$(northworks-sustain:section_current_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"loop"
+			],
+			"group": "tracks",
+			"description": "Section loop on/off."
+		},
+		{
+			"id": "fb_jump_waiting",
+			"name": "Jump waiting",
+			"style": {
+				"text": "JUMP\\n$(northworks-sustain:jump_waiting_label)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Which jump is armed (Queue, Next bar, …); lit while waiting."
+		},
+		{
+			"id": "fb_jump_alt",
+			"name": "Second Jump timing",
+			"style": {
+				"text": "2ND JUMP\\n$(northworks-sustain:jump_alt_label)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"jump_alt"
+			],
+			"group": "transport",
+			"description": "What sustain’s second Jump button is set to."
+		},
+		{
+			"id": "fb_jump_countdown",
+			"name": "Jump countdown",
+			"style": {
+				"text": "JUMP IN\\n$(northworks-sustain:jump_countdown)\\n$(northworks-sustain:jump_waiting_label)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"jump_waiting"
+			],
+			"group": "transport",
+			"description": "Bars/beats left before the armed jump lands."
+		},
+		{
+			"id": "fb_pad_sounding",
+			"name": "Pad sounding",
+			"style": {
+				"text": "SOUNDING\\n$(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_running"
+			],
+			"group": "pad",
+			"description": "Sounding pad key; lit while the pad runs."
+		},
+		{
+			"id": "fb_pad_pending",
+			"name": "Pad pending",
+			"style": {
+				"text": "PENDING\\n$(northworks-sustain:pad_pending)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_pending_differs"
+			],
+			"group": "pad",
+			"description": "Pending pad key; amber when it differs."
+		},
+		{
+			"id": "fb_pad_pair",
+			"name": "Pad sounding → pending",
+			"style": {
+				"text": "PAD\\n$(northworks-sustain:pad_pair)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_running",
+				"pad_pending_differs"
+			],
+			"group": "pad",
+			"description": "Sounding key, plus pending when it differs."
+		},
+		{
+			"id": "fb_pad_running",
+			"name": "Pad running",
+			"style": {
+				"text": "PAD\\n$(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_running"
+			],
+			"group": "pad",
+			"description": "Pad layer on/off."
+		},
+		{
+			"id": "fb_pad_pending_differs",
+			"name": "Pad change pending",
+			"style": {
+				"text": "CHANGE\\n$(northworks-sustain:pad_pending)\\nfrom $(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_pending_differs"
+			],
+			"group": "pad",
+			"description": "Lights amber when a different pad key is pending."
+		},
+		{
+			"id": "fb_click_running",
+			"name": "Click running",
+			"style": {
+				"text": "CLICK\\n$(northworks-sustain:click_bpm)\\nBPM",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"click_running"
+			],
+			"group": "click",
+			"description": "Click on/off with the live tempo."
+		},
+		{
+			"id": "fb_click_bpm",
+			"name": "Click BPM",
+			"style": {
+				"text": "CLICK BPM\\n$(northworks-sustain:click_bpm)",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "click",
+			"description": "Live click tempo (after nudges and taps)."
+		},
+		{
+			"id": "fb_accents",
+			"name": "Accents",
+			"style": {
+				"text": "ACCENTS\\n$(northworks-sustain:accents)",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"accents"
+			],
+			"group": "click",
+			"description": "Click accents on/off."
+		},
+		{
+			"id": "fb_playing",
+			"name": "Playing",
+			"style": {
+				"text": "PLAYING\\n$(northworks-sustain:playing_title)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "transport",
+			"description": "Lit while a song plays."
+		},
+		{
+			"id": "fb_armed",
+			"name": "Armed",
+			"style": {
+				"text": "ARMED\\n$(northworks-sustain:armed)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"armed"
+			],
+			"group": "transport",
+			"description": "Lit while Live is armed for triggers; dim when not."
+		},
+		{
+			"id": "fb_armed_reason",
+			"name": "Armed reason",
+			"style": {
+				"text": "LIVE\\n$(northworks-sustain:armed_reason)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"armed"
+			],
+			"group": "transport",
+			"description": "Why Live is or is not armed (ok, not-live, mapping-mode, …). Amber when not armed."
+		},
+		{
+			"id": "fb_focused_row",
+			"name": "Focused row",
+			"style": {
+				"text": "FOCUS ROW\\n$(northworks-sustain:focused_row)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "transport",
+			"description": "Focused setlist row."
+		},
+		{
+			"id": "fb_playing_row",
+			"name": "Playing row",
+			"style": {
+				"text": "PLAY ROW\\n$(northworks-sustain:playing_row)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "transport",
+			"description": "Playing setlist row (0 when idle)."
+		},
+		{
+			"id": "fb_start_advances",
+			"name": "Start advances",
+			"style": {
+				"text": "ADVANCE\\n$(northworks-sustain:start_advances)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"start_advances"
+			],
+			"group": "transport",
+			"description": "Lit when Start moves on to the next song."
+		},
+		{
+			"id": "fb_muted_click",
+			"name": "Click muted",
+			"style": {
+				"text": "CLICK\\nLive",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"click_muted"
+			],
+			"group": "mixer",
+			"description": "Click mute state (view only)."
+		},
+		{
+			"id": "fb_muted_pad",
+			"name": "Pad muted",
+			"style": {
+				"text": "PAD\\nLive",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_muted"
+			],
+			"group": "mixer",
+			"description": "Pad mute state (view only)."
+		},
+		{
+			"id": "fb_muted_master",
+			"name": "Master muted",
+			"style": {
+				"text": "MASTER\\nLive",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"master_muted"
+			],
+			"group": "mixer",
+			"description": "Master mute state (view only)."
+		},
+		{
+			"id": "fb_muted_tracks",
+			"name": "Tracks muted",
+			"style": {
+				"text": "TRACKS\\nLive",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"tracks_muted"
+			],
+			"group": "mixer",
+			"description": "Tracks mute state (view only)."
+		},
+		{
+			"id": "fb_muted_guide",
+			"name": "Guide muted",
+			"style": {
+				"text": "GUIDE\\nLive",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"guide_muted"
+			],
+			"group": "mixer",
+			"description": "Guide mute state (view only)."
+		},
+		{
+			"id": "fb_level_click",
+			"name": "Click level",
+			"style": {
+				"text": "CLICK\\n$(northworks-sustain:gain_click) dB",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"click_muted"
+			],
+			"group": "mixer",
+			"description": "Click post-fader meter and gain (view only)."
+		},
+		{
+			"id": "fb_level_pad",
+			"name": "Pad level",
+			"style": {
+				"text": "PAD\\n$(northworks-sustain:gain_pad) dB",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"pad_muted"
+			],
+			"group": "mixer",
+			"description": "Pad post-fader meter and gain (view only)."
+		},
+		{
+			"id": "fb_level_master",
+			"name": "Master level",
+			"style": {
+				"text": "MASTER\\n$(northworks-sustain:gain_master) dB",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"master_muted"
+			],
+			"group": "mixer",
+			"description": "Master post-fader meter and gain (view only)."
+		},
+		{
+			"id": "fb_level_tracks",
+			"name": "Tracks level",
+			"style": {
+				"text": "TRACKS\\n$(northworks-sustain:gain_tracks) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"tracks_muted"
+			],
+			"group": "mixer",
+			"description": "Tracks post-fader meter and gain (view only)."
+		},
+		{
+			"id": "fb_level_guide",
+			"name": "Guide level",
+			"style": {
+				"text": "GUIDE\\n$(northworks-sustain:gain_guide) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"guide_muted"
+			],
+			"group": "mixer",
+			"description": "Guide post-fader meter and gain (view only)."
+		},
+		{
+			"id": "fb_level_stem",
+			"name": "Stem type level",
+			"style": {
+				"text": "$(local:label)\\n$(local:gain) dB",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"role_muted"
+			],
+			"group": "mixer",
+			"description": "Meter and gain for one stem role (view only). Pick the role in the preset list."
+		},
+		{
+			"id": "fb_view",
+			"name": "Current view",
+			"style": {
+				"text": "VIEW\\n$(northworks-sustain:view_label)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "view",
+			"description": "The Live view that is showing."
+		},
+		{
+			"id": "fb_mixer_open",
+			"name": "Mixer panel",
+			"style": {
+				"text": "MIXER\\n$(northworks-sustain:mixer_open)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"mixer_open"
+			],
+			"group": "view",
+			"description": "Lit while the mixer panel is open."
+		},
+		{
+			"id": "fb_sidepane_open",
+			"name": "Side pane",
+			"style": {
+				"text": "SIDE PANE\\n$(northworks-sustain:sidepane_open)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"sidepane_open"
+			],
+			"group": "view",
+			"description": "Lit while the side pane is open."
+		},
+		{
+			"id": "fb_midi_inputs",
+			"name": "MIDI inputs",
+			"style": {
+				"text": "MIDI IN\\n$(northworks-sustain:midi_inputs)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"midi_inputs_any"
+			],
+			"group": "session",
+			"description": "Connected MIDI input devices; dim when none."
+		},
+		{
+			"id": "fb_midi_outputs",
+			"name": "MIDI outputs",
+			"style": {
+				"text": "MIDI OUT\\n$(northworks-sustain:midi_outputs)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"midi_outputs_any"
+			],
+			"group": "session",
+			"description": "Connected MIDI output devices; dim when none."
+		},
+		{
+			"id": "fb_midi_in_count",
+			"name": "MIDI input count",
+			"style": {
+				"text": "MIDI IN\\n$(northworks-sustain:midi_in_count)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"midi_inputs_any"
+			],
+			"group": "session",
+			"description": "Number of MIDI inputs; lit when any are present."
+		},
+		{
+			"id": "fb_midi_out_count",
+			"name": "MIDI output count",
+			"style": {
+				"text": "MIDI OUT\\n$(northworks-sustain:midi_out_count)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [
+				"midi_outputs_any"
+			],
+			"group": "session",
+			"description": "Number of MIDI outputs; lit when any are present."
+		},
+		{
+			"id": "fb_midi_last_sent",
+			"name": "MIDI last sent",
+			"style": {
+				"text": "$(northworks-sustain:midi_last_patch)\\n$(northworks-sustain:midi_last_message)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "session",
+			"description": "Most recent output-patch message; flashes when a new one goes out."
+		},
+		{
+			"id": "fb_subscriber_count",
+			"name": "OSC subscribers",
+			"style": {
+				"text": "OSC CLIENTS\\n$(northworks-sustain:subscriber_count)",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "session",
+			"description": "Number of subscribed OSC (TCP) clients."
+		},
+		{
+			"id": "fb_api_ok",
+			"name": "sustain connection",
+			"style": {
+				"text": "SUSTAIN\\n$(northworks-sustain:sustain_version)\\nAPI $(northworks-sustain:api_version)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [],
+			"feedbackIds": [],
+			"group": "session",
+			"description": "Lit when connected with apiVersion 1; amber otherwise."
+		},
+		{
+			"id": "fbx_pad_pending_commit",
+			"name": "Pad pending → commit",
+			"style": {
+				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\nnow $(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"pad_commit"
@@ -841,16 +3651,16 @@
 				"pad_pending_differs"
 			],
 			"group": "pad",
-			"description": "Shows pending key; press = commit. Amber when differs."
+			"description": "Shows the pending key; press commits it."
 		},
 		{
-			"id": "pad_toggle",
-			"name": "Pad toggle",
+			"id": "fbx_pad_sounding_toggle",
+			"name": "Pad sounding → Play/Stop",
 			"style": {
-				"text": "Pad",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 6953882
+				"text": "PAD\\n$(northworks-sustain:pad_sounding)",
+				"size": "14",
+				"color": 10004202,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"pad_toggle"
@@ -858,16 +3668,85 @@
 			"feedbackIds": [
 				"pad_running"
 			],
-			"group": "pad"
+			"group": "pad",
+			"description": "Shows the sounding key; press starts/stops the pad."
 		},
 		{
-			"id": "click_toggle",
-			"name": "Click toggle",
+			"id": "fbx_section_cursor_commit",
+			"name": "Section cursor → commit",
 			"style": {
-				"text": "Click",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 33679
+				"text": "CURSOR\\n$(northworks-sustain:section_cursor_name)\\nnow $(northworks-sustain:section_current_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"section_commit"
+			],
+			"feedbackIds": [],
+			"group": "tracks",
+			"description": "Shows the section cursor; press commits it. Amber while it differs."
+		},
+		{
+			"id": "fbx_section_current_cue",
+			"name": "Current section → cue again",
+			"style": {
+				"text": "SECTION\\n$(northworks-sustain:section_current_name)",
+				"size": "14",
+				"color": 13342158,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"section_cue_index"
+			],
+			"feedbackIds": [
+				"section_cued"
+			],
+			"group": "tracks",
+			"description": "Shows the playing section; press cues it again by index."
+		},
+		{
+			"id": "fbx_focused_song_start",
+			"name": "Focused song → Start",
+			"style": {
+				"text": "SONG $(northworks-sustain:song_index)\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:song_bpm_sig)",
+				"size": "14",
+				"color": 4765054,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"transport_start"
+			],
+			"feedbackIds": [],
+			"group": "song",
+			"description": "Shows the focused song; press starts it."
+		},
+		{
+			"id": "fbx_playing_song_stop",
+			"name": "Playing song → Stop",
+			"style": {
+				"text": "PLAYING\\n$(northworks-sustain:playing_title)\\n$(northworks-sustain:playing_bpm_sig)",
+				"size": "14",
+				"color": 15372157,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"transport_stop"
+			],
+			"feedbackIds": [
+				"playing"
+			],
+			"group": "song",
+			"description": "Shows the playing song; press stops it."
+		},
+		{
+			"id": "fbx_click_play_stop",
+			"name": "Click BPM → Play/Stop",
+			"style": {
+				"text": "CLICK\\n$(northworks-sustain:click_bpm)\\nBPM",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"click_toggle"
@@ -875,78 +3754,17 @@
 			"feedbackIds": [
 				"click_running"
 			],
-			"group": "click"
+			"group": "click",
+			"description": "Shows the live click tempo; press starts/stops the click."
 		},
 		{
-			"id": "accents_toggle",
-			"name": "Accents toggle",
+			"id": "fbx_loop",
+			"name": "Loop section → toggle",
 			"style": {
-				"text": "Accents",
+				"text": "LOOP\\n$(northworks-sustain:section_current_name)",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 33679
-			},
-			"actionIds": [
-				"accents_toggle"
-			],
-			"feedbackIds": [
-				"accents"
-			],
-			"group": "click"
-		},
-		{
-			"id": "tempo_down",
-			"name": "Tempo −",
-			"style": {
-				"text": "Tempo\\n−",
-				"size": "14",
-				"color": 16777215,
-				"bgcolor": 33679
-			},
-			"actionIds": [
-				"tempo_nudge_down"
-			],
-			"feedbackIds": [],
-			"group": "click"
-		},
-		{
-			"id": "tempo_up",
-			"name": "Tempo +",
-			"style": {
-				"text": "Tempo\\n+",
-				"size": "14",
-				"color": 16777215,
-				"bgcolor": 33679
-			},
-			"actionIds": [
-				"tempo_nudge_up"
-			],
-			"feedbackIds": [],
-			"group": "click"
-		},
-		{
-			"id": "tap_tempo",
-			"name": "Tap tempo",
-			"style": {
-				"text": "Tap",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 33679
-			},
-			"actionIds": [
-				"tempo_tap"
-			],
-			"feedbackIds": [],
-			"group": "click"
-		},
-		{
-			"id": "loop_toggle",
-			"name": "Loop toggle",
-			"style": {
-				"text": "Loop",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 15690752
+				"color": 13342158,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"loop_toggle"
@@ -954,141 +3772,95 @@
 			"feedbackIds": [
 				"loop"
 			],
-			"group": "tracks"
+			"group": "transport",
+			"description": "Shows the playing section; press toggles loop."
 		},
 		{
-			"id": "mute_click",
-			"name": "Mute click",
+			"id": "fbx_queue",
+			"name": "Cued section → Queue",
 			"style": {
-				"text": "Mute\\nClick",
+				"text": "QUEUE\\n$(northworks-sustain:section_cued_name)\\n$(northworks-sustain:jump_countdown)",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 5533306
+				"color": 10004202,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"mixer_click_mute"
+				"jump_section"
 			],
 			"feedbackIds": [
-				"click_muted"
+				"jump_waiting"
 			],
-			"group": "mixer"
+			"group": "transport",
+			"description": "Shows the cued section and countdown; press queues the jump."
 		},
 		{
-			"id": "mute_pad",
-			"name": "Mute pad",
+			"id": "fbx_jump_alt",
+			"name": "Second Jump → fire",
 			"style": {
-				"text": "Mute\\nPad",
+				"text": "$(northworks-sustain:jump_alt_label)\\n$(northworks-sustain:section_cued_name)\\n$(northworks-sustain:jump_countdown)",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 5533306
+				"color": 4765054,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"mixer_pad_mute"
+				"jump_alt_fire"
 			],
 			"feedbackIds": [
-				"pad_muted"
+				"jump_waiting",
+				"jump_alt"
 			],
-			"group": "mixer"
+			"group": "transport",
+			"description": "Shows the second Jump timing and countdown; press fires it."
 		},
 		{
-			"id": "mute_master",
-			"name": "Mute master",
+			"id": "fbx_view_cycle",
+			"name": "View → next",
 			"style": {
-				"text": "Mute\\nMaster",
+				"text": "VIEW\\n$(northworks-sustain:view_label)",
 				"size": "14",
-				"color": 16777215,
-				"bgcolor": 5533306
+				"color": 16053492,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"mixer_master_mute"
-			],
-			"feedbackIds": [
-				"master_muted"
-			],
-			"group": "mixer"
-		},
-		{
-			"id": "mute_tracks",
-			"name": "Mute tracks",
-			"style": {
-				"text": "Mute\\nTracks",
-				"size": "14",
-				"color": 16777215,
-				"bgcolor": 5533306
-			},
-			"actionIds": [
-				"tracks_mute"
-			],
-			"feedbackIds": [
-				"tracks_muted"
-			],
-			"group": "mixer"
-		},
-		{
-			"id": "mute_guide",
-			"name": "Mute guide",
-			"style": {
-				"text": "Mute\\nGuide",
-				"size": "14",
-				"color": 16777215,
-				"bgcolor": 5533306
-			},
-			"actionIds": [
-				"tracks_guide_mute"
-			],
-			"feedbackIds": [
-				"guide_muted"
-			],
-			"group": "mixer"
-		},
-		{
-			"id": "tracks_play",
-			"name": "Tracks play",
-			"style": {
-				"text": "Tracks",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 3557199
-			},
-			"actionIds": [
-				"tracks_play"
+				"view_next"
 			],
 			"feedbackIds": [],
-			"group": "tracks"
+			"group": "view",
+			"description": "Shows the current view; press switches to the next one."
 		},
 		{
-			"id": "mixer_panel",
-			"name": "Mixer panel",
+			"id": "fbx_accents",
+			"name": "Accents → toggle",
 			"style": {
-				"text": "Mixer",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 4545124
+				"text": "ACCENTS\\n$(northworks-sustain:accents)",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"mixer_panel_toggle"
+				"accents_toggle"
 			],
 			"feedbackIds": [
-				"mixer_open"
+				"accents"
 			],
-			"group": "view"
+			"group": "click",
+			"description": "Shows accents on/off; press toggles them."
 		},
 		{
-			"id": "sidepane",
-			"name": "Side pane",
+			"id": "fbx_tempo_tap",
+			"name": "Song BPM → tap",
 			"style": {
-				"text": "Side",
-				"size": "18",
-				"color": 16777215,
-				"bgcolor": 4545124
+				"text": "TAP\\n$(northworks-sustain:song_bpm)\\n$(northworks-sustain:song_sig)",
+				"size": "14",
+				"color": 6076634,
+				"bgcolor": 1644825
 			},
 			"actionIds": [
-				"sidepane_toggle"
+				"tempo_tap"
 			],
-			"feedbackIds": [
-				"sidepane_open"
-			],
-			"group": "view"
+			"feedbackIds": [],
+			"group": "click",
+			"description": "Shows the song BPM; press taps tempo."
 		}
 	]
 }

@@ -22,9 +22,10 @@ version into the packaged manifest. Do not hand-edit the packaged version.
 
 ```bash
 yarn install
-yarn build            # generate catalog.json + tsc → dist/
+yarn build            # generate icons + catalog.json + tsc → dist/
 yarn generate:catalog # rewrite catalog.json from typed tables
-yarn test             # vitest (osc, mergeTopic, catalog)
+yarn generate:icons   # rasterise preset icons → src/style/icons.ts
+yarn test             # vitest (osc, state, catalog, presets, feedbacks, variables)
 yarn dev              # tsc --watch
 yarn lint
 yarn package          # build + companion-module-build zip/tgz

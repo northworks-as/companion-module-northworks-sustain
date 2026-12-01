@@ -1,0 +1,77 @@
+import type { CompanionLayeredButtonPresetDefinition, CompanionPresetGroupTemplate } from '@companion-module/base'
+import { describe, expect, it } from 'vitest'
+import { PRESET_DEFS } from './catalog/presets/index.js'
+import { buildPresets } from './presets.js'
+import { elementIds } from './style/kit.js'
+
+const { structure, presets } = buildPresets()
+const layered = (id: string) => presets[id] as CompanionLayeredButtonPresetDefinition
+
+describe('buildPresets', () => {
+	it('renders every preset as a layered button', () => {
+		expect(Object.keys(presets).length).toBe(PRESET_DEFS.length)
+		for (const id of Object.keys(presets)) expect(layered(id).type, id).toBe('layered')
+	})
+
+	it('places every preset in exactly one group', () => {
+		const placed: string[] = []
+		for (const section of structure) {
+			for (const group of section.definitions) {
+				if (typeof group === 'string') continue
+				if (group.type === 'simple') placed.push(...group.presets)
+				else placed.push(group.presetId)
+			}
+		}
+		expect(placed.sort()).toEqual(PRESET_DEFS.map((p) => p.id).sort())
+	})
+
+	it('style overrides only target elements the preset has', () => {
+		for (const [id, preset] of Object.entries(presets)) {
+			const p = preset as CompanionLayeredButtonPresetDefinition
+			const ids = elementIds(p.elements)
+			for (const f of p.feedbacks) {
+				for (const o of f.styleOverrides) expect(ids.has(o.elementId), `${id}: ${o.elementId}`).toBe(true)
+			}
+		}
+	})
+
+	it('embeds icon images', () => {
+		const start = layered('start')
+		const icon = start.elements.find((e) => e.id === 'icon')
+		expect(icon?.type).toBe('image')
+		expect(icon && 'base64Image' in icon ? icon.base64Image : '').toMatch(/^data:image\/png;base64,/)
+	})
+
+	it('binds rotate steps on dial presets', () => {
+		const step = layered('rotary_level_tracks').steps[0]
+		expect(step.rotate_left?.map((a) => a.actionId)).toEqual(['tracks_gain_down'])
+		expect(step.rotate_right?.map((a) => a.actionId)).toEqual(['tracks_gain_up'])
+		expect(step.down.map((a) => a.actionId)).toEqual(['tracks_mute'])
+	})
+
+	it('meters read dB variables through a gauge expression', () => {
+		const gauge = layered('mute_tracks').elements.find((e) => e.type === 'gauge')
+		expect(gauge && 'value' in gauge ? gauge.value : undefined).toEqual({
+			isExpression: true,
+			value: '$(northworks-sustain:level_tracks)',
+		})
+	})
+
+	it('ANDs the second-Jump hue with the waiting state', () => {
+		const logic = layered('jump_alt').feedbacks.filter((f) => f.feedbackId === 'internal:logicOperator')
+		expect(logic.length).toBe(3)
+	})
+
+	it('stem-type presets are template groups with feedback-driven locals', () => {
+		const groups = structure
+			.flatMap((s) => s.definitions as unknown[])
+			.filter((g): g is CompanionPresetGroupTemplate => (g as CompanionPresetGroupTemplate).type === 'template')
+		expect(groups.map((g) => g.presetId).sort()).toEqual(['fb_level_stem', 'mute_stem_type', 'rotary_level_stem'])
+		const p = layered('mute_stem_type')
+		expect(p.localVariables?.find((v) => v.variableName === 'role')?.variableType).toBe('simple')
+		expect(p.steps[0].down[0]).toEqual({
+			actionId: 'tracks_role_mute',
+			options: { role: { isExpression: true, value: '$(local:role)' } },
+		})
+	})
+})
