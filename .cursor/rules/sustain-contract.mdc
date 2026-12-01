@@ -1,0 +1,17 @@
+---
+description: Contract with the sustain desktop app (OSC API + catalog.json)
+alwaysApply: true
+---
+
+# sustain contract
+
+Read `docs/handoff.md` before changing actions, feedbacks, variables, presets,
+or connection behaviour.
+
+- This module is a pure OSC client. Never invent `/sustain/…` addresses —
+  extend sustain’s `docs/osc-api.md` first.
+- Definitions in `src/` are the source of truth; `catalog.json` is generated
+  from them and published on every GitHub release for sustain’s
+  `pnpm companion:catalog`.
+- Keep ids, OSC addresses and topic fields aligned with the zod schema in
+  sustain’s `packages/companion-catalog` (`schemaVersion: 1`).

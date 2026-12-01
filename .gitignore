@@ -6,3 +6,6 @@ package-lock.json
 DEBUG-*
 /.yarn
 /.vscode
+
+# per-person skill overrides
+.claude/skill-config/*.local.md

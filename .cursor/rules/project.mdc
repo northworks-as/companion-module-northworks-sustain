@@ -1,0 +1,20 @@
+---
+description: companion-module project conventions (same source as CLAUDE.md)
+alwaysApply: true
+---
+
+# companion-module project conventions
+
+Follow the project instructions in `CLAUDE.md` at the repo root.
+
+That file is the shared source of truth for:
+
+- Stack and tooling (Node 26, Yarn 4, `@companion-module/base`)
+- Build / lint / package / release commands
+- OSC contract with sustain (`docs/handoff.md`, never invent `/sustain/…`)
+- Version strategy: `yarn release` / `scripts/release.sh` (bare version commit,
+  annotated `v*` tag, push HEAD then only that tag, then `gh release create`)
+- Where skills live (`.agents/skills`, symlinked for Claude/Cursor)
+
+Do not invent alternate project conventions. Prefer updating `CLAUDE.md` when
+team process changes so Claude Code and Cursor stay aligned.

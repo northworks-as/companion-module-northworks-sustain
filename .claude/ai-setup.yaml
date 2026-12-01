@@ -1,0 +1,20 @@
+# Skills for this repo. Source of truth: .agents/skills/ (committed copies).
+# .claude/skills and .cursor/skills are symlinks into that tree.
+mode: copy
+skills:
+  - add-device-image
+  - analyse-errors
+  - grill-me
+  - grill-with-docs
+  - minify-tests
+  - night-test
+  - performance-test
+  - pragmatic-programmer
+  - supabase
+  - supabase-postgres-best-practices
+  - sustain-design
+  - tanstack-db-data-hooks
+  - tdd
+  - ui-test
+  - update-package
+  - ux-heuristics
