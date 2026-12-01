@@ -4,6 +4,7 @@ import type {
 	CompanionPresetSection,
 	CompanionTextSize,
 } from '@companion-module/base'
+import { FEEDBACK_BY_ID } from './catalog/feedbacks.js'
 import { PRESET_DEFS } from './catalog/presets.js'
 import type { ModuleSchema } from './main.js'
 import type ModuleInstance from './main.js'
@@ -111,16 +112,14 @@ export function UpdatePresets(self: ModuleInstance): void {
 					up: [],
 				},
 			],
-			feedbacks: feedbackIds.map((feedbackId) => ({
-				feedbackId,
-				options: {},
-				style:
-					feedbackId === 'pad_pending_differs' || feedbackId === 'section_cursor_differs'
-						? { bgcolor: 0xf9a825, color: 0x000000 }
-						: feedbackId === 'playing'
-							? { bgcolor: 0x1b5e20 }
-							: {},
-			})),
+			feedbacks: feedbackIds.map((feedbackId) => {
+				const style = FEEDBACK_BY_ID.get(feedbackId)?.defaultStyle
+				return {
+					feedbackId,
+					options: {},
+					style: style ? { bgcolor: style.bgcolor, color: style.color } : {},
+				}
+			}),
 		}
 	}
 
