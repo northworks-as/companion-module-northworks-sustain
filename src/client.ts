@@ -10,8 +10,17 @@ type ReplyJson = {
 	data?: unknown
 }
 
+type VersionData = {
+	apiVersion?: number
+	product?: string
+	version?: string
+}
+
+const EXPECTED_API_VERSION = 1
+
 /**
  * Long-lived TCP + SLIP OSC session to sustain’s remote control listener.
+ * On every TCP connect (including reconnect) re-sends connect + subscribe + version.
  */
 export class SustainClient extends EventEmitter {
 	private tcp: TCPHelper | null = null
@@ -21,6 +30,7 @@ export class SustainClient extends EventEmitter {
 	private host = ''
 	private port = 0
 	private pin = ''
+	private connectOk = false
 
 	get currentState(): SustainState {
 		return this.state
@@ -32,6 +42,7 @@ export class SustainClient extends EventEmitter {
 		this.host = host
 		this.port = port
 		this.pin = pin
+		this.connectOk = false
 		this.slip.reset()
 		this.state = structuredClone(EMPTY_STATE)
 		this.emit('status', 'connecting')
@@ -44,11 +55,13 @@ export class SustainClient extends EventEmitter {
 		})
 
 		tcp.on('error', (err) => {
+			this.connectOk = false
 			this.emit('status', 'error', err.message)
 			this.emit('log', 'error', `TCP: ${err.message}`)
 		})
 
 		tcp.on('end', () => {
+			this.connectOk = false
 			if (!this.destroyed) this.emit('status', 'error', 'Disconnected')
 		})
 
@@ -81,11 +94,14 @@ export class SustainClient extends EventEmitter {
 		this.slip.reset()
 	}
 
+	/** Re-auth + subscribe + version on every TCP connect (including reconnect). */
 	private async onConnected(): Promise<void> {
+		this.connectOk = false
 		this.emit('status', 'authing')
 		try {
 			await this.send('/sustain/connect', [this.pin])
 			await this.send('/sustain/subscribe')
+			await this.send('/sustain/version')
 		} catch (err) {
 			this.emit('status', 'error', err instanceof Error ? err.message : String(err))
 		}
@@ -118,20 +134,55 @@ export class SustainClient extends EventEmitter {
 
 		if (address === '/sustain/reply/connect') {
 			if (body.status === 'ok') {
+				this.connectOk = true
 				this.emit('status', 'ok')
 				this.emit('log', 'info', `Connected to ${this.host}:${this.port}`)
 			} else {
-				this.emit('status', 'error', body.reason ?? 'bad-pin')
+				this.connectOk = false
+				const reason = body.reason ?? 'bad-pin'
+				const message =
+					reason === 'locked' ? 'PIN locked — too many failed attempts' : reason === 'bad-pin' ? 'Bad PIN' : reason
+				this.emit('status', 'error', message)
 			}
 			return
 		}
 
-		if (address === '/sustain/reply/subscribe' && body.status === 'ok') {
-			this.emit('status', 'ok')
+		if (address === '/sustain/reply/subscribe') {
+			if (body.status === 'ok' && this.connectOk) {
+				this.emit('status', 'ok')
+			} else if (body.status === 'error') {
+				const reason = body.reason ?? 'error'
+				this.emit('status', 'error', reason === 'not-authed' ? 'Not authenticated' : reason)
+			}
+			return
+		}
+
+		if (address === '/sustain/reply/version') {
+			this.onVersionReply(body)
+			return
 		}
 
 		if (body.status === 'error') {
 			this.emit('log', 'warn', `${address}: ${body.reason ?? 'error'}${body.detail ? ` (${body.detail})` : ''}`)
+		}
+	}
+
+	private onVersionReply(body: ReplyJson): void {
+		if (body.status !== 'ok') {
+			this.emit('log', 'warn', `version: ${body.reason ?? 'error'}`)
+			return
+		}
+		const data = (body.data ?? {}) as VersionData
+		const apiVersion = data.apiVersion
+		if (apiVersion != null && apiVersion !== EXPECTED_API_VERSION) {
+			this.emit(
+				'log',
+				'warn',
+				`sustain apiVersion ${apiVersion} (module expects ${EXPECTED_API_VERSION}) — some actions may fail`,
+			)
+			this.emit('status', 'ok', `API v${apiVersion} (expected ${EXPECTED_API_VERSION})`)
+		} else if (data.version) {
+			this.emit('log', 'info', `sustain ${data.product ?? 'sustain'} ${data.version} (apiVersion ${apiVersion ?? '?'})`)
 		}
 	}
 

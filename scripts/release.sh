@@ -54,12 +54,17 @@ if git rev-parse "v$VERSION" >/dev/null 2>&1; then
 	exit 1
 fi
 
-git add package.json
+# Refresh catalog.json so moduleVersion matches the release (generate runs in
+# yarn build too; do it here so the version commit includes the bumped file).
+corepack enable >/dev/null 2>&1 || true
+yarn generate:catalog
+
+git add package.json catalog.json
 
 # Matches sustain: bare version as the commit subject, annotated tag so the
 # tagger and date are recorded. companion/manifest.json stays at 0.0.0 in git;
 # companion-module-build writes package.json's version into the packaged
-# manifest.
+# manifest. Release workflow also attaches catalog.json as a release asset.
 git commit -m "$VERSION"
 git tag -a "v$VERSION" -m "$VERSION"
 

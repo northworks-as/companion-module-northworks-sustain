@@ -6,11 +6,11 @@ addresses here — ask sustain for a new route first, then wire it.
 
 Ownership split:
 
-| Owns | Where |
-|------|--------|
-| Actions, feedbacks, variables, presets (definitions) | **This repo** → generates `catalog.json` |
+| Owns                                                           | Where                                    |
+| -------------------------------------------------------------- | ---------------------------------------- |
+| Actions, feedbacks, variables, presets (definitions)           | **This repo** → generates `catalog.json` |
 | Surfaces, patterns, use-case layouts, Settings UI, page export | **sustain** `packages/companion-catalog` |
-| OSC routes + control-status topics | **sustain** (`apps/desktop` OSC API) |
+| OSC routes + control-status topics                             | **sustain** (`apps/desktop` OSC API)     |
 
 sustain copies `catalog.json` in with `pnpm companion:catalog` and contract-tests
 every action’s `oscAddress` against `OSC_COMMAND_ADDRESSES` / session addresses,
@@ -18,95 +18,37 @@ and every feedback’s `topicField` against `ControlStatus`.
 
 ## Definitions are the source of truth
 
-Restructure `src/actions.ts`, `feedbacks.ts`, `variables.ts` and `presets.ts`
-around **one typed table each** (id, name, description, `oscAddress`, group, …)
-so the Companion definitions **and** `catalog.json` come from the same table.
-Do not keep ids in two places.
+Typed tables live under `src/catalog/` (`actions.ts`, `feedbacks.ts`,
+`variables.ts`, `presets.ts`). Companion `set*Definitions` and
+`scripts/generate-catalog.ts` both read them — ids must not live in two places.
 
-Suggested shape (match sustain’s zod schema in
-`packages/companion-catalog/src/schema.ts`, `schemaVersion: 1`):
+`yarn build` regenerates `catalog.json`. CI fails if it is stale
+(`git diff --exit-code catalog.json` after generate). Releases attach
+`catalog.json` as a GitHub release asset.
 
-```ts
-type CatalogAction = {
-  id: string
-  name: string
-  description: string
-  oscAddress: `/sustain/${string}`
-  group: 'transport' | 'song' | 'section' | 'pad' | 'click' | 'mixer' | 'tracks' | 'view' | 'session'
-  rotate?: 'left' | 'right'
-}
-```
+## Connection
 
-Feedbacks need `topicField` (e.g. `transport.playing`), variables need `sample`,
-presets need `style` + `actionIds` + `feedbackIds`.
+On every TCP connect (including reconnect): `/sustain/connect` +
+`/sustain/subscribe` + `/sustain/version`. Status surfaces `bad-pin` /
+`locked`. Warns when `apiVersion !== 1`.
 
-## Generate `catalog.json`
+## Choosers
 
-Add `scripts/generate-catalog.ts` that writes `catalog.json` from those tables
-(schema copied with a version field). Wire it into `yarn build`, attach
-`catalog.json` to every GitHub release asset, and fail CI if the committed file
-is stale (`git diff --exit-code catalog.json` after generate).
+Three-key form: `[prev] [display: pending value, press = commit] [next]`.
+Song display press = `transport_go`. Dial `rotate` is metadata on the browse
+actions — no `/sustain/…/rotate` routes.
 
-sustain pulls it with:
-
-```bash
-pnpm companion:catalog                 # latest GitHub release asset
-pnpm companion:catalog --local ../companion-module-northworks-sustain
-```
-
-## Fill gaps against the OSC API
-
-Wire (or add) actions for everything in sustain’s `docs/osc-api.md` that is still
-missing from the module:
-
-- Section cue / focus by index
-- Song focus / start by index
-- Pad key (`s` C..B), pad EQ
-- Tempo nudge / tap, accents
-- Tracks mute / guide mute / play
-- View switch, sidepane / mixer panel
-
-Mutes take an optional set value (toggle by default).
-
-## Dial support
-
-Rotate-left / rotate-right actions for the song, section and pad choosers
-(already marked `rotate` on focus/pending actions in the seed catalog). Press =
-commit. Expose a touch-strip feedback or variable for the pending value.
-
-## Presets
-
-Switch choosers to the **three-key** form:
-
-`[prev] [display: pending value, press = commit] [next]`
-
-The display key commits; amber when `pendingDiffers` (or cursor ≠ current for
-sections). Keep four-key chooser presets out of the catalog sustain layouts use.
-
-## Connection robustness
-
-- On reconnect: re-send `/sustain/connect` + `/sustain/subscribe`
-- Surface `bad-pin` / `locked` clearly in Companion status
-- Check `/sustain/version` on connect; warn on apiVersion mismatch
+Section amber is computed locally (`section_cursor_differs`); it is not in
+`catalog.json` (no ControlStatus field yet).
 
 ## Tests
 
-- Codec round-trip (OSC encode/decode)
-- `mergeTopic` (status topic merge)
-- Catalog generator: stable output; every preset references existing action /
-  feedback ids
+```bash
+yarn test   # OSC round-trip, mergeTopic, catalog generator, osc-args
+```
 
 ## Release
 
-Use `yarn release` / `scripts/release.sh` (same git strategy as sustain —
-bare version commit, annotated `v*` tag, push HEAD then only that tag, then
-`gh release create`). Details in `CLAUDE.md` → Release.
-
-1. `yarn release` (or `minor` / `major`) from a clean `main`
-2. Release workflow packages the module and attaches the `.tgz`; attach
-   `catalog.json` as a release asset once the generator exists
-3. In sustain: `pnpm companion:catalog` and open a PR if the file moved
-
-Minimum Companion for `@companion-module/base` ~2.1 is Companion **4+** (seed
-catalog `minCompanionVersion`). Align with whatever Bitfocus documents for base 2.1;
-sustain’s layout export pins that same floor.
+Use `yarn release` / `scripts/release.sh` (see `CLAUDE.md` → Release). After a
+catalog-changing release, in sustain: `pnpm companion:catalog` and open a PR
+if the file moved.

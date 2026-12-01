@@ -1,135 +1,147 @@
+import type {
+	CompanionActionDefinitions,
+	CompanionOptionValues,
+	SomeCompanionActionInputField,
+} from '@companion-module/base'
+import { ACTION_DEFS } from './catalog/actions.js'
+import { CUEABLE_SECTION_TYPES, LIVE_VIEWS, PAD_KEYS } from './catalog/constants.js'
+import { argsForAction } from './catalog/osc-args.js'
+import type { ActionDef } from './catalog/types.js'
 import type ModuleInstance from './main.js'
 
 export type ActionsSchema = {
-	transport_go: { options: Record<string, never> }
-	transport_stop: { options: Record<string, never> }
-	transport_toggle: { options: Record<string, never> }
-	transport_next: { options: Record<string, never> }
-	transport_prev: { options: Record<string, never> }
-	loop_toggle: { options: Record<string, never> }
-	song_focus_next: { options: Record<string, never> }
-	song_focus_prev: { options: Record<string, never> }
-	section_focus_next: { options: Record<string, never> }
-	section_focus_prev: { options: Record<string, never> }
-	section_commit: { options: Record<string, never> }
-	pad_pending_next: { options: Record<string, never> }
-	pad_pending_prev: { options: Record<string, never> }
-	pad_commit: { options: Record<string, never> }
-	pad_toggle: { options: Record<string, never> }
-	click_toggle: { options: Record<string, never> }
-	mixer_click_mute: { options: Record<string, never> }
-	mixer_pad_mute: { options: Record<string, never> }
-	mixer_master_mute: { options: Record<string, never> }
-	ping: { options: Record<string, never> }
+	[K in (typeof ACTION_DEFS)[number]['id']]: { options: CompanionOptionValues }
 }
 
-function fire(self: ModuleInstance, address: string): () => Promise<void> {
-	return async () => {
-		await self.client?.send(address)
+function optionFields(def: ActionDef): SomeCompanionActionInputField[] {
+	switch (def.send) {
+		case 'mute':
+			return [
+				{
+					type: 'dropdown',
+					id: 'mode',
+					label: 'Mode',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Toggle' },
+						{ id: 'mute', label: 'Mute (on)' },
+						{ id: 'unmute', label: 'Unmute (off)' },
+					],
+				},
+			]
+		case 'fixed_delta':
+			if (def.options?.delta != null) return []
+			return [
+				{
+					type: 'number',
+					id: 'delta',
+					label: 'Delta (BPM)',
+					default: 1,
+					min: -50,
+					max: 50,
+				},
+			]
+		case 'song_target':
+			return [
+				{
+					type: 'textinput',
+					id: 'target',
+					label: 'Index (1-based) or song id',
+					default: '1',
+				},
+			]
+		case 'section_cue':
+			return [
+				{
+					type: 'dropdown',
+					id: 'type',
+					label: 'Section type',
+					default: 'verse',
+					choices: CUEABLE_SECTION_TYPES.map((t) => ({ id: t, label: t })),
+				},
+				{
+					type: 'number',
+					id: 'ordinal',
+					label: 'Ordinal (1–6, 0 = first match)',
+					default: 0,
+					min: 0,
+					max: 6,
+				},
+			]
+		case 'section_index':
+			return [
+				{
+					type: 'number',
+					id: 'index',
+					label: 'Index (1-based)',
+					default: 1,
+					min: 1,
+					max: 999,
+				},
+			]
+		case 'pad_key':
+			return [
+				{
+					type: 'dropdown',
+					id: 'key',
+					label: 'Key',
+					default: 'C',
+					choices: PAD_KEYS.map((k) => ({ id: k, label: k })),
+				},
+			]
+		case 'pad_eq_value':
+			return [
+				{
+					type: 'number',
+					id: 'value',
+					label: 'Value (0…1)',
+					default: 0.5,
+					min: 0,
+					max: 1,
+					step: 0.01,
+					range: true,
+				},
+			]
+		case 'view':
+			return [
+				{
+					type: 'dropdown',
+					id: 'view',
+					label: 'View',
+					default: 'workspace',
+					choices: LIVE_VIEWS.map((v) => ({ id: v, label: v })),
+				},
+			]
+		default:
+			return []
 	}
 }
 
+function defaultOptions(def: ActionDef): CompanionOptionValues {
+	const fields = optionFields(def)
+	const out: CompanionOptionValues = { ...(def.options ?? {}) }
+	for (const f of fields) {
+		if (!('default' in f) || f.default === undefined || out[f.id] !== undefined) continue
+		const value = f.default
+		if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+			out[f.id] = value
+		}
+	}
+	return out
+}
+
 export function UpdateActions(self: ModuleInstance): void {
-	self.setActionDefinitions({
-		transport_go: {
-			name: 'Transport: GO',
-			options: [],
-			callback: fire(self, '/sustain/transport/go'),
-		},
-		transport_stop: {
-			name: 'Transport: Stop',
-			options: [],
-			callback: fire(self, '/sustain/transport/stop'),
-		},
-		transport_toggle: {
-			name: 'Transport: Toggle play',
-			options: [],
-			callback: fire(self, '/sustain/transport/toggle'),
-		},
-		transport_next: {
-			name: 'Transport: Next song',
-			options: [],
-			callback: fire(self, '/sustain/transport/next'),
-		},
-		transport_prev: {
-			name: 'Transport: Previous song',
-			options: [],
-			callback: fire(self, '/sustain/transport/prev'),
-		},
-		loop_toggle: {
-			name: 'Loop: Toggle',
-			options: [],
-			callback: fire(self, '/sustain/loop/toggle'),
-		},
-		song_focus_next: {
-			name: 'Song: Focus next',
-			options: [],
-			callback: fire(self, '/sustain/song/focus/next'),
-		},
-		song_focus_prev: {
-			name: 'Song: Focus previous',
-			options: [],
-			callback: fire(self, '/sustain/song/focus/prev'),
-		},
-		section_focus_next: {
-			name: 'Section: Focus next',
-			options: [],
-			callback: fire(self, '/sustain/section/focus/next'),
-		},
-		section_focus_prev: {
-			name: 'Section: Focus previous',
-			options: [],
-			callback: fire(self, '/sustain/section/focus/prev'),
-		},
-		section_commit: {
-			name: 'Section: Commit cursor',
-			options: [],
-			callback: fire(self, '/sustain/section/commit'),
-		},
-		pad_pending_next: {
-			name: 'Pad: Pending next',
-			options: [],
-			callback: fire(self, '/sustain/pad/pending/next'),
-		},
-		pad_pending_prev: {
-			name: 'Pad: Pending previous',
-			options: [],
-			callback: fire(self, '/sustain/pad/pending/prev'),
-		},
-		pad_commit: {
-			name: 'Pad: Commit pending',
-			options: [],
-			callback: fire(self, '/sustain/pad/commit'),
-		},
-		pad_toggle: {
-			name: 'Pad: Toggle layer',
-			options: [],
-			callback: fire(self, '/sustain/pad/toggle'),
-		},
-		click_toggle: {
-			name: 'Click: Toggle',
-			options: [],
-			callback: fire(self, '/sustain/click/toggle'),
-		},
-		mixer_click_mute: {
-			name: 'Mixer: Toggle click mute',
-			options: [],
-			callback: fire(self, '/sustain/mixer/click/mute'),
-		},
-		mixer_pad_mute: {
-			name: 'Mixer: Toggle pad mute',
-			options: [],
-			callback: fire(self, '/sustain/mixer/pad/mute'),
-		},
-		mixer_master_mute: {
-			name: 'Mixer: Toggle master mute',
-			options: [],
-			callback: fire(self, '/sustain/mixer/master/mute'),
-		},
-		ping: {
-			name: 'Ping',
-			options: [],
-			callback: fire(self, '/sustain/ping'),
-		},
-	})
+	const defs: CompanionActionDefinitions<ActionsSchema> = {}
+	for (const def of ACTION_DEFS) {
+		defs[def.id] = {
+			name: def.name,
+			description: def.description,
+			options: optionFields(def),
+			callback: async (event) => {
+				const opts = { ...defaultOptions(def), ...event.options }
+				await self.client?.send(def.oscAddress, argsForAction(def, opts))
+			},
+		}
+	}
+	self.setActionDefinitions(defs)
 }

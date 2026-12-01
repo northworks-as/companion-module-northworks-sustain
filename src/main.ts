@@ -2,6 +2,7 @@ import { InstanceBase, InstanceStatus, type SomeCompanionConfigField } from '@co
 import { SustainClient } from './client.js'
 import { GetConfigFields, type ModuleConfig } from './config.js'
 import { UpdateActions, type ActionsSchema } from './actions.js'
+import { FEEDBACK_DEFS } from './catalog/feedbacks.js'
 import { UpdateFeedbacks, type FeedbacksSchema } from './feedbacks.js'
 import { UpdatePresets } from './presets.js'
 import { UpgradeScripts } from './upgrades.js'
@@ -17,6 +18,8 @@ export type ModuleSchema = {
 }
 
 export { UpgradeScripts }
+
+const ALL_FEEDBACK_IDS = FEEDBACK_DEFS.map((f) => f.id)
 
 export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	config!: ModuleConfig
@@ -91,7 +94,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 					this.updateStatus(InstanceStatus.Connecting, 'Authenticating…')
 					break
 				case 'ok':
-					this.updateStatus(InstanceStatus.Ok)
+					this.updateStatus(InstanceStatus.Ok, message)
 					break
 				case 'error':
 					this.updateStatus(InstanceStatus.ConnectionFailure, message ?? 'Error')
@@ -106,17 +109,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		client.on('state', (state) => {
 			this.state = state
 			ApplyVariables(this, state)
-			this.checkFeedbacks(
-				'playing',
-				'armed',
-				'pad_pending_differs',
-				'pad_running',
-				'click_running',
-				'loop',
-				'click_muted',
-				'pad_muted',
-				'master_muted',
-			)
+			this.checkFeedbacks(...(ALL_FEEDBACK_IDS as [string, ...string[]]))
 		})
 
 		await client.connect(host, port, pin)

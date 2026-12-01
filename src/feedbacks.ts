@@ -1,81 +1,40 @@
+import type { CompanionFeedbackDefinitions, CompanionOptionValues } from '@companion-module/base'
+import { FEEDBACK_DEFS } from './catalog/feedbacks.js'
 import type ModuleInstance from './main.js'
+import type { SustainState } from './state.js'
 
 export type FeedbacksSchema = {
-	playing: { type: 'boolean'; options: Record<string, never> }
-	armed: { type: 'boolean'; options: Record<string, never> }
-	pad_pending_differs: { type: 'boolean'; options: Record<string, never> }
-	pad_running: { type: 'boolean'; options: Record<string, never> }
-	click_running: { type: 'boolean'; options: Record<string, never> }
-	loop: { type: 'boolean'; options: Record<string, never> }
-	click_muted: { type: 'boolean'; options: Record<string, never> }
-	pad_muted: { type: 'boolean'; options: Record<string, never> }
-	master_muted: { type: 'boolean'; options: Record<string, never> }
+	[K in (typeof FEEDBACK_DEFS)[number]['id']]: {
+		type: 'boolean'
+		options: CompanionOptionValues
+	}
+}
+
+/** Resolve a ControlStatus topicField, or local section amber. */
+export function feedbackValue(state: SustainState, feedbackId: string, topicField: string): boolean {
+	if (feedbackId === 'section_cursor_differs') {
+		return state.sections.cursor > 0 && state.sections.cursor !== state.sections.current
+	}
+	const [topic, field] = topicField.split('.')
+	if (!topic || !field) return false
+	const block = state[topic as keyof SustainState]
+	if (!block || typeof block !== 'object') return false
+	return Boolean((block as Record<string, unknown>)[field])
 }
 
 export function UpdateFeedbacks(self: ModuleInstance): void {
-	self.setFeedbackDefinitions({
-		playing: {
-			name: 'Transport playing',
+	const defs: CompanionFeedbackDefinitions<FeedbacksSchema> = {}
+	for (const def of FEEDBACK_DEFS) {
+		defs[def.id] = {
+			name: def.name,
+			description: def.description,
 			type: 'boolean',
-			defaultStyle: { bgcolor: 0x1b5e20, color: 0xffffff },
+			defaultStyle: def.defaultStyle
+				? { bgcolor: def.defaultStyle.bgcolor, color: def.defaultStyle.color }
+				: { bgcolor: 0xffffff, color: 0x000000 },
 			options: [],
-			callback: () => self.state.transport.playing,
-		},
-		armed: {
-			name: 'Live armed',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0x1565c0, color: 0xffffff },
-			options: [],
-			callback: () => self.state.armed.armed,
-		},
-		pad_pending_differs: {
-			name: 'Pad pending differs from sounding',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0xf9a825, color: 0x000000 },
-			options: [],
-			callback: () => self.state.pad.pendingDiffers,
-		},
-		pad_running: {
-			name: 'Pad layer running',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0x6a1b9a, color: 0xffffff },
-			options: [],
-			callback: () => self.state.pad.running,
-		},
-		click_running: {
-			name: 'Click running',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0x00838f, color: 0xffffff },
-			options: [],
-			callback: () => self.state.click.running,
-		},
-		loop: {
-			name: 'Section loop on',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0xef6c00, color: 0xffffff },
-			options: [],
-			callback: () => self.state.sections.loop,
-		},
-		click_muted: {
-			name: 'Click muted',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0xb71c1c, color: 0xffffff },
-			options: [],
-			callback: () => self.state.mixer.clickMuted,
-		},
-		pad_muted: {
-			name: 'Pad muted',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0xb71c1c, color: 0xffffff },
-			options: [],
-			callback: () => self.state.mixer.padMuted,
-		},
-		master_muted: {
-			name: 'Master muted',
-			type: 'boolean',
-			defaultStyle: { bgcolor: 0xb71c1c, color: 0xffffff },
-			options: [],
-			callback: () => self.state.mixer.masterMuted,
-		},
-	})
+			callback: () => feedbackValue(self.state, def.id, def.topicField),
+		}
+	}
+	self.setFeedbackDefinitions(defs)
 }

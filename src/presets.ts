@@ -1,6 +1,23 @@
-import type { CompanionPresetDefinitions, CompanionPresetSection } from '@companion-module/base'
+import type {
+	CompanionButtonStyleProps,
+	CompanionPresetDefinitions,
+	CompanionPresetSection,
+	CompanionTextSize,
+} from '@companion-module/base'
+import { PRESET_DEFS } from './catalog/presets.js'
 import type { ModuleSchema } from './main.js'
 import type ModuleInstance from './main.js'
+
+function styleFor(preset: (typeof PRESET_DEFS)[number]): CompanionButtonStyleProps {
+	const size = (preset.style.size ?? '14') as CompanionTextSize
+	return {
+		text: preset.style.text,
+		size,
+		color: preset.style.color,
+		bgcolor: preset.style.bgcolor,
+		show_topbar: false,
+	}
+}
 
 export function UpdatePresets(self: ModuleInstance): void {
 	const structure: CompanionPresetSection[] = [
@@ -23,151 +40,88 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					id: 'songs',
 					name: 'Songs',
-					description: 'Focus prev / title / focus next + GO',
+					description: 'Focus prev / title (press = GO) / focus next',
 					type: 'simple',
-					presets: ['song_prev', 'song_title', 'song_next', 'go'],
+					presets: ['song_prev', 'song_display', 'song_next'],
 				},
 				{
 					id: 'sections',
 					name: 'Sections',
-					description: 'Focus prev / cursor / focus next + commit',
+					description: 'Focus prev / cursor (press = commit) / focus next',
 					type: 'simple',
-					presets: ['section_prev', 'section_cursor', 'section_next', 'section_commit'],
+					presets: ['section_prev', 'section_display', 'section_next'],
 				},
 				{
 					id: 'pads',
 					name: 'Pad keys',
-					description: 'Pending prev / pending / next + commit',
+					description: 'Pending prev / pending (press = commit) / next',
 					type: 'simple',
-					presets: ['pad_prev', 'pad_pending', 'pad_next', 'pad_commit'],
+					presets: ['pad_prev', 'pad_display', 'pad_next'],
+				},
+			],
+		},
+		{
+			id: 'click',
+			name: 'Click / tempo',
+			definitions: [
+				{
+					id: 'click_group',
+					name: 'Click',
+					type: 'simple',
+					presets: ['click_toggle', 'accents_toggle', 'tempo_down', 'tempo_up', 'tap_tempo'],
+				},
+			],
+		},
+		{
+			id: 'mixer',
+			name: 'Mixer',
+			definitions: [
+				{
+					id: 'mutes',
+					name: 'Mutes',
+					type: 'simple',
+					presets: ['mute_click', 'mute_pad', 'mute_master', 'mute_tracks', 'mute_guide'],
+				},
+			],
+		},
+		{
+			id: 'tracks_ui',
+			name: 'Tracks / UI',
+			definitions: [
+				{
+					id: 'tracks_view',
+					name: 'Tracks & panels',
+					type: 'simple',
+					presets: ['loop_toggle', 'tracks_play', 'mixer_panel', 'sidepane', 'pad_toggle'],
 				},
 			],
 		},
 	]
 
-	const presets: CompanionPresetDefinitions<ModuleSchema> = {
-		go: {
+	const presets: CompanionPresetDefinitions<ModuleSchema> = {}
+	for (const def of PRESET_DEFS) {
+		const feedbackIds = [...def.feedbackIds, ...(def.localFeedbackIds ?? [])]
+		presets[def.id] = {
 			type: 'simple',
-			name: 'GO',
-			style: { text: 'GO', size: '24', color: 0xffffff, bgcolor: 0x2e7d32, show_topbar: false },
-			steps: [{ down: [{ actionId: 'transport_go', options: {} }], up: [] }],
-			feedbacks: [{ feedbackId: 'playing', options: {}, style: { bgcolor: 0x1b5e20 } }],
-		},
-		stop: {
-			type: 'simple',
-			name: 'Stop',
-			style: { text: 'Stop', size: '18', color: 0xffffff, bgcolor: 0xc62828, show_topbar: false },
-			steps: [{ down: [{ actionId: 'transport_stop', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		toggle: {
-			type: 'simple',
-			name: 'Toggle',
-			style: { text: 'Play\\nPause', size: '14', color: 0xffffff, bgcolor: 0x37474f, show_topbar: false },
-			steps: [{ down: [{ actionId: 'transport_toggle', options: {} }], up: [] }],
-			feedbacks: [{ feedbackId: 'playing', options: {}, style: { bgcolor: 0x1b5e20 } }],
-		},
-		song_prev: {
-			type: 'simple',
-			name: 'Song ◀',
-			style: { text: '◀', size: '24', color: 0xffffff, bgcolor: 0x455a64, show_topbar: false },
-			steps: [{ down: [{ actionId: 'song_focus_prev', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		song_next: {
-			type: 'simple',
-			name: 'Song ▶',
-			style: { text: '▶', size: '24', color: 0xffffff, bgcolor: 0x455a64, show_topbar: false },
-			steps: [{ down: [{ actionId: 'song_focus_next', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		song_title: {
-			type: 'simple',
-			name: 'Song title',
-			style: {
-				text: '$(northworks-sustain:song_title)',
-				size: '14',
-				color: 0xffffff,
-				bgcolor: 0x263238,
-				show_topbar: false,
-			},
-			steps: [],
-			feedbacks: [],
-		},
-		section_prev: {
-			type: 'simple',
-			name: 'Section ◀',
-			style: { text: '◀', size: '24', color: 0xffffff, bgcolor: 0x5d4037, show_topbar: false },
-			steps: [{ down: [{ actionId: 'section_focus_prev', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		section_next: {
-			type: 'simple',
-			name: 'Section ▶',
-			style: { text: '▶', size: '24', color: 0xffffff, bgcolor: 0x5d4037, show_topbar: false },
-			steps: [{ down: [{ actionId: 'section_focus_next', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		section_cursor: {
-			type: 'simple',
-			name: 'Section cursor',
-			style: {
-				text: '$(northworks-sustain:section_cursor_name)',
-				size: '14',
-				color: 0xffffff,
-				bgcolor: 0x3e2723,
-				show_topbar: false,
-			},
-			steps: [],
-			feedbacks: [],
-		},
-		section_commit: {
-			type: 'simple',
-			name: 'Section commit',
-			style: { text: 'Cue', size: '18', color: 0xffffff, bgcolor: 0xef6c00, show_topbar: false },
-			steps: [{ down: [{ actionId: 'section_commit', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		pad_prev: {
-			type: 'simple',
-			name: 'Pad ◀',
-			style: { text: '◀', size: '24', color: 0xffffff, bgcolor: 0x6a1b9a, show_topbar: false },
-			steps: [{ down: [{ actionId: 'pad_pending_prev', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		pad_next: {
-			type: 'simple',
-			name: 'Pad ▶',
-			style: { text: '▶', size: '24', color: 0xffffff, bgcolor: 0x6a1b9a, show_topbar: false },
-			steps: [{ down: [{ actionId: 'pad_pending_next', options: {} }], up: [] }],
-			feedbacks: [],
-		},
-		pad_pending: {
-			type: 'simple',
-			name: 'Pad pending',
-			style: {
-				text: '$(northworks-sustain:pad_pending)',
-				size: '18',
-				color: 0xffffff,
-				bgcolor: 0x4a148c,
-				show_topbar: false,
-			},
-			steps: [],
-			feedbacks: [
+			name: def.name,
+			style: styleFor(def),
+			steps: [
 				{
-					feedbackId: 'pad_pending_differs',
-					options: {},
-					style: { bgcolor: 0xf9a825, color: 0x000000 },
+					down: def.actionIds.map((actionId) => ({ actionId, options: {} })),
+					up: [],
 				},
 			],
-		},
-		pad_commit: {
-			type: 'simple',
-			name: 'Pad commit',
-			style: { text: 'Hit', size: '18', color: 0xffffff, bgcolor: 0x8e24aa, show_topbar: false },
-			steps: [{ down: [{ actionId: 'pad_commit', options: {} }], up: [] }],
-			feedbacks: [],
-		},
+			feedbacks: feedbackIds.map((feedbackId) => ({
+				feedbackId,
+				options: {},
+				style:
+					feedbackId === 'pad_pending_differs' || feedbackId === 'section_cursor_differs'
+						? { bgcolor: 0xf9a825, color: 0x000000 }
+						: feedbackId === 'playing'
+							? { bgcolor: 0x1b5e20 }
+							: {},
+			})),
+		}
 	}
 
 	self.setPresetDefinitions(structure, presets)

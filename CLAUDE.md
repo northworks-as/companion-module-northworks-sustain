@@ -22,11 +22,13 @@ version into the packaged manifest. Do not hand-edit the packaged version.
 
 ```bash
 yarn install
-yarn build          # tsc → dist/
-yarn dev            # tsc --watch
+yarn build            # generate catalog.json + tsc → dist/
+yarn generate:catalog # rewrite catalog.json from typed tables
+yarn test             # vitest (osc, mergeTopic, catalog)
+yarn dev              # tsc --watch
 yarn lint
-yarn package        # build + companion-module-build zip/tgz
-yarn release        # bump, commit, tag, push, publish GitHub release (see below)
+yarn package          # build + companion-module-build zip/tgz
+yarn release          # bump, commit, tag, push, publish GitHub release (see below)
 ```
 
 Requires **Node 26+** and **Yarn 4** (Corepack). Point Companion’s Developer

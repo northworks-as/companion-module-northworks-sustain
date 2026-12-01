@@ -34,20 +34,25 @@ jobs:
       contents: write
 
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
       - name: Download package
         uses: actions/download-artifact@v8
         with:
           # The shared workflow always uploads its package as 'pkg', holding pkg.tgz
           name: pkg
-      - name: Attach package to release
+      - name: Attach package and catalog to release
         # gh is preinstalled on the runner, so this needs no third party action.
         # --clobber lets the workflow be re-run against a release that already has
-        # the asset attached.
+        # the asset attached. catalog.json is what sustain pulls via
+        # `pnpm companion:catalog`.
         run: |
           NAME="${GITHUB_REPOSITORY#*/companion-module-}-${TAG#v}"
           ASSET="${NAME//[^a-zA-Z0-9.-]/-}.tgz"
           mv pkg.tgz "$ASSET"
-          gh release upload "$TAG" "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "$ASSET" catalog.json --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}

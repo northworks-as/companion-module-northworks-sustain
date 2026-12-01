@@ -1,2 +1,7 @@
 package.json
 /LICENSE.md
+.agents
+.claude
+.cursor
+dist
+catalog.json
