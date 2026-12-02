@@ -63,6 +63,16 @@ export function bpmSig(bpm: number | null | undefined, sig: string | null | unde
 	return [bpm != null ? String(bpm) : '', sig ?? ''].filter(Boolean).join(' · ')
 }
 
+/**
+ * Section LCD line: 1-based index and type/name (`2 · verse`).
+ * sustain’s `*Name` fields are the section type (verse, chorus, …).
+ */
+export function sectionLabel(index: number | null | undefined, name: string | null | undefined): string {
+	const n = index && index > 0 ? String(index) : ''
+	const type = name?.trim() ?? ''
+	return [n, type].filter(Boolean).join(' · ')
+}
+
 /** `82 BPM · C · 4/4`, skipping missing parts. */
 export function songMeta(
 	bpm: number | null | undefined,

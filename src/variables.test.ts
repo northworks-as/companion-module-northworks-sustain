@@ -14,12 +14,13 @@ describe('variables', () => {
 		expect(Object.keys(VARIABLE_READERS).sort()).toEqual(VARIABLE_DEFS.map((v) => v.id).sort())
 	})
 
-	it('formats song, jump, pad and view values', () => {
+	it('formats song, jump, pad, section and view values', () => {
 		const values = variableValues(
 			withState({
 				song: { bpm: 82, key: 'C', sig: '4/4' },
 				jump: { waitingTiming: 'section', alt: 'beat', countdownLabel: '2 bars', countdownBars: 2 },
 				pad: { sounding: 'F', pending: 'A', pendingDiffers: true },
+				sections: { current: 2, cursor: 3, cued: 5, currentName: 'verse', cursorName: 'chorus', cuedName: 'bridge' },
 				view: { view: 'session' },
 			}),
 		)
@@ -30,6 +31,9 @@ describe('variables', () => {
 		expect(values.jump_countdown).toBe('2 bars')
 		expect(values.jump_countdown_bars).toBe('2')
 		expect(values.pad_pair).toBe('F → A')
+		expect(values.section_current_label).toBe('2 · verse')
+		expect(values.section_cursor_label).toBe('3 · chorus')
+		expect(values.section_cued_label).toBe('5 · bridge')
 		expect(values.view_label).toBe('Players')
 	})
 

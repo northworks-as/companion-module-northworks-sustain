@@ -1115,8 +1115,8 @@
 		},
 		{
 			"id": "section_current_name",
-			"name": "Current section name",
-			"description": "Name of the playing/current section.",
+			"name": "Current section type",
+			"description": "Type/name of the playing section (verse, chorus, …).",
 			"sample": "verse",
 			"group": "tracks"
 		},
@@ -1128,9 +1128,16 @@
 			"group": "tracks"
 		},
 		{
+			"id": "section_current_label",
+			"name": "Current section",
+			"description": "Playing section as “index · type”, e.g. “2 · verse”.",
+			"sample": "2 · verse",
+			"group": "tracks"
+		},
+		{
 			"id": "section_cursor_name",
-			"name": "Section cursor name",
-			"description": "Name under the section browse cursor.",
+			"name": "Section cursor type",
+			"description": "Type/name under the section browse cursor.",
 			"sample": "chorus",
 			"group": "tracks"
 		},
@@ -1142,9 +1149,16 @@
 			"group": "tracks"
 		},
 		{
+			"id": "section_cursor_label",
+			"name": "Section cursor",
+			"description": "Section cursor as “index · type”, e.g. “3 · chorus”.",
+			"sample": "3 · chorus",
+			"group": "tracks"
+		},
+		{
 			"id": "section_cued_name",
-			"name": "Cued section name",
-			"description": "Name of the cued section.",
+			"name": "Cued section type",
+			"description": "Type/name of the cued section.",
 			"sample": "bridge",
 			"group": "tracks"
 		},
@@ -1153,6 +1167,13 @@
 			"name": "Cued section index",
 			"description": "1-based cued section (0 when none).",
 			"sample": "5",
+			"group": "tracks"
+		},
+		{
+			"id": "section_cued_label",
+			"name": "Cued section",
+			"description": "Cued section as “index · type”, e.g. “5 · bridge”.",
+			"sample": "5 · bridge",
 			"group": "tracks"
 		},
 		{
@@ -1914,7 +1935,7 @@
 			"id": "pad_display",
 			"name": "Pad pending (commit)",
 			"style": {
-				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\n$(northworks-sustain:pad_sounding)",
+				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\n▶ $(northworks-sustain:pad_sounding)",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -1927,7 +1948,7 @@
 				"pad_pending_differs"
 			],
 			"group": "pad",
-			"description": "Shows the pending key; press commits it. Amber when it differs from the sounding key."
+			"description": "Shows the pending key over ▶ sounding; press commits. Caption reads PLAYING while the pad runs; amber when pending differs."
 		},
 		{
 			"id": "pad_next",
@@ -2497,7 +2518,7 @@
 			"id": "rotary_pad",
 			"name": "Dial: Pad key",
 			"style": {
-				"text": "PAD\\n$(northworks-sustain:pad_pending)\\nnow $(northworks-sustain:pad_sounding)",
+				"text": "PAD\\n$(northworks-sustain:pad_pending)\\n▶ $(northworks-sustain:pad_sounding)",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -2512,13 +2533,13 @@
 				"pad_pending_differs"
 			],
 			"group": "pad",
-			"description": "Turn = pending key ±1 semitone, press = commit. Shows pending over sounding; amber when they differ."
+			"description": "Turn = pending key ±1 semitone, press = commit. Shows pending over ▶ sounding; caption reads PLAYING while the pad runs; amber when pending differs."
 		},
 		{
 			"id": "rotary_tempo",
 			"name": "Dial: Tempo",
 			"style": {
-				"text": "TEMPO\\n$(northworks-sustain:song_bpm)\\n$(northworks-sustain:song_sig)",
+				"text": "TEMPO\\n$(northworks-sustain:click_bpm)\\n$(northworks-sustain:song_sig)",
 				"size": "14",
 				"color": 6076634,
 				"bgcolor": 1644825
@@ -2532,13 +2553,13 @@
 				"click_running"
 			],
 			"group": "click",
-			"description": "Turn = tempo ±1 BPM, press = tap. Shows the song BPM and signature."
+			"description": "Turn = live click tempo ±1 BPM, press = tap. Shows click BPM (updates on nudge/tap) and the song signature."
 		},
 		{
 			"id": "rotary_section",
 			"name": "Dial: Section",
 			"style": {
-				"text": "SECTION\\n$(northworks-sustain:section_cursor_name)\\nnow $(northworks-sustain:section_current_name)",
+				"text": "SECTION\\n$(northworks-sustain:section_cursor_label)\\nnow $(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -2552,7 +2573,7 @@
 				"loop"
 			],
 			"group": "tracks",
-			"description": "Turn = walk the section cursor, press = commit. Amber while the cursor differs from the playing section."
+			"description": "Turn = walk the section cursor, press = commit. Shows index · type for cursor and playing section; amber while they differ."
 		},
 		{
 			"id": "rotary_song",
@@ -2968,7 +2989,7 @@
 			"id": "fb_section_current",
 			"name": "Current section",
 			"style": {
-				"text": "SECTION\\n$(northworks-sustain:section_current_name)",
+				"text": "SECTION\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -2976,13 +2997,13 @@
 			"actionIds": [],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Name of the playing section."
+			"description": "Playing section as index · type (e.g. “2 · verse”)."
 		},
 		{
 			"id": "fb_section_current_index",
 			"name": "Current section index",
 			"style": {
-				"text": "SECTION #\\n$(northworks-sustain:section_current_index)",
+				"text": "SECTION #\\n$(northworks-sustain:section_current_index)\\n$(northworks-sustain:section_current_name)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -2990,13 +3011,13 @@
 			"actionIds": [],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "1-based index of the playing section."
+			"description": "1-based index of the playing section (number only)."
 		},
 		{
 			"id": "fb_section_cued",
 			"name": "Cued section",
 			"style": {
-				"text": "CUED\\n$(northworks-sustain:section_cued_name)",
+				"text": "CUED\\n$(northworks-sustain:section_cued_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3006,13 +3027,13 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Name of the cued section; lit while one is cued."
+			"description": "Cued section as index · type; lit while one is cued."
 		},
 		{
 			"id": "fb_section_cursor",
 			"name": "Section cursor",
 			"style": {
-				"text": "CURSOR\\n$(northworks-sustain:section_cursor_name)",
+				"text": "CURSOR\\n$(northworks-sustain:section_cursor_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3020,13 +3041,13 @@
 			"actionIds": [],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Name under the section cursor; amber while it differs from the playing section."
+			"description": "Section cursor as index · type; amber while it differs from the playing section."
 		},
 		{
 			"id": "fb_section_loop",
 			"name": "Loop state",
 			"style": {
-				"text": "LOOP\\n$(northworks-sustain:section_current_name)",
+				"text": "LOOP\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3036,7 +3057,7 @@
 				"loop"
 			],
 			"group": "tracks",
-			"description": "Section loop on/off."
+			"description": "Section loop on/off; shows the playing section as index · type."
 		},
 		{
 			"id": "fb_jump_waiting",
@@ -3090,7 +3111,7 @@
 			"id": "fb_pad_sounding",
 			"name": "Pad sounding",
 			"style": {
-				"text": "SOUNDING\\n$(northworks-sustain:pad_sounding)",
+				"text": "SOUNDING\\n$(northworks-sustain:pad_sounding)\\n▶",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -3100,7 +3121,7 @@
 				"pad_running"
 			],
 			"group": "pad",
-			"description": "Sounding pad key; lit while the pad runs."
+			"description": "Sounding pad key with ▶; caption reads PLAYING while the pad runs."
 		},
 		{
 			"id": "fb_pad_pending",
@@ -3139,7 +3160,7 @@
 			"id": "fb_pad_running",
 			"name": "Pad running",
 			"style": {
-				"text": "PAD\\n$(northworks-sustain:pad_sounding)",
+				"text": "PAD\\n$(northworks-sustain:pad_sounding)\\n▶",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -3149,7 +3170,7 @@
 				"pad_running"
 			],
 			"group": "pad",
-			"description": "Pad layer on/off."
+			"description": "Pad layer on/off; caption reads PLAYING while it runs."
 		},
 		{
 			"id": "fb_pad_pending_differs",
@@ -3639,7 +3660,7 @@
 			"id": "fbx_pad_pending_commit",
 			"name": "Pad pending → commit",
 			"style": {
-				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\nnow $(northworks-sustain:pad_sounding)",
+				"text": "PENDING\\n$(northworks-sustain:pad_pending)\\n▶ $(northworks-sustain:pad_sounding)",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -3651,13 +3672,13 @@
 				"pad_pending_differs"
 			],
 			"group": "pad",
-			"description": "Shows the pending key; press commits it."
+			"description": "Shows the pending key over ▶ sounding; press commits it."
 		},
 		{
 			"id": "fbx_pad_sounding_toggle",
 			"name": "Pad sounding → Play/Stop",
 			"style": {
-				"text": "PAD\\n$(northworks-sustain:pad_sounding)",
+				"text": "PAD\\n$(northworks-sustain:pad_sounding)\\n▶",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -3669,13 +3690,13 @@
 				"pad_running"
 			],
 			"group": "pad",
-			"description": "Shows the sounding key; press starts/stops the pad."
+			"description": "Shows the sounding key; caption reads PLAYING while the pad runs; press starts/stops."
 		},
 		{
 			"id": "fbx_section_cursor_commit",
 			"name": "Section cursor → commit",
 			"style": {
-				"text": "CURSOR\\n$(northworks-sustain:section_cursor_name)\\nnow $(northworks-sustain:section_current_name)",
+				"text": "CURSOR\\n$(northworks-sustain:section_cursor_label)\\nnow $(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3685,13 +3706,13 @@
 			],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Shows the section cursor; press commits it. Amber while it differs."
+			"description": "Shows the section cursor as index · type; press commits it. Amber while it differs."
 		},
 		{
 			"id": "fbx_section_current_cue",
 			"name": "Current section → cue again",
 			"style": {
-				"text": "SECTION\\n$(northworks-sustain:section_current_name)",
+				"text": "SECTION\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3703,7 +3724,7 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Shows the playing section; press cues it again by index."
+			"description": "Shows the playing section as index · type; press cues it again by index."
 		},
 		{
 			"id": "fbx_focused_song_start",
@@ -3761,7 +3782,7 @@
 			"id": "fbx_loop",
 			"name": "Loop section → toggle",
 			"style": {
-				"text": "LOOP\\n$(northworks-sustain:section_current_name)",
+				"text": "LOOP\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
 				"color": 13342158,
 				"bgcolor": 1644825
@@ -3773,13 +3794,13 @@
 				"loop"
 			],
 			"group": "transport",
-			"description": "Shows the playing section; press toggles loop."
+			"description": "Shows the playing section as index · type; press toggles loop."
 		},
 		{
 			"id": "fbx_queue",
 			"name": "Cued section → Queue",
 			"style": {
-				"text": "QUEUE\\n$(northworks-sustain:section_cued_name)\\n$(northworks-sustain:jump_countdown)",
+				"text": "QUEUE\\n$(northworks-sustain:section_cued_label)\\n$(northworks-sustain:jump_countdown)",
 				"size": "14",
 				"color": 10004202,
 				"bgcolor": 1644825
@@ -3791,13 +3812,13 @@
 				"jump_waiting"
 			],
 			"group": "transport",
-			"description": "Shows the cued section and countdown; press queues the jump."
+			"description": "Shows the cued section as index · type and countdown; press queues the jump."
 		},
 		{
 			"id": "fbx_jump_alt",
 			"name": "Second Jump → fire",
 			"style": {
-				"text": "$(northworks-sustain:jump_alt_label)\\n$(northworks-sustain:section_cued_name)\\n$(northworks-sustain:jump_countdown)",
+				"text": "$(northworks-sustain:jump_alt_label)\\n$(northworks-sustain:section_cued_label)\\n$(northworks-sustain:jump_countdown)",
 				"size": "14",
 				"color": 4765054,
 				"bgcolor": 1644825
@@ -3848,9 +3869,9 @@
 		},
 		{
 			"id": "fbx_tempo_tap",
-			"name": "Song BPM → tap",
+			"name": "Click BPM → tap",
 			"style": {
-				"text": "TAP\\n$(northworks-sustain:song_bpm)\\n$(northworks-sustain:song_sig)",
+				"text": "TAP\\n$(northworks-sustain:click_bpm)\\n$(northworks-sustain:song_sig)",
 				"size": "14",
 				"color": 6076634,
 				"bgcolor": 1644825
@@ -3860,7 +3881,7 @@
 			],
 			"feedbackIds": [],
 			"group": "click",
-			"description": "Shows the song BPM; press taps tempo."
+			"description": "Shows the live click BPM (updates on nudge/tap); press taps tempo."
 		}
 	]
 }
