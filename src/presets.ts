@@ -1,127 +1,121 @@
-import type {
-	CompanionButtonStyleProps,
-	CompanionPresetDefinitions,
-	CompanionPresetSection,
-	CompanionTextSize,
+import {
+	ButtonGraphicsDecorationType,
+	type CompanionLayeredButtonPresetDefinition,
+	type CompanionPresetDefinitions,
+	type CompanionPresetGroup,
+	type CompanionPresetSection,
+	type SomePresetActionEntry,
+	type SomePresetLayeredFeedbackEntry,
 } from '@companion-module/base'
-import { FEEDBACK_BY_ID } from './catalog/feedbacks.js'
-import { PRESET_DEFS } from './catalog/presets.js'
-import type { ModuleSchema } from './main.js'
+import { PRESET_CATEGORIES, PRESET_DEFS, PRESET_SECTION_NAMES } from './catalog/presets/index.js'
+import type {
+	PresetActionRef,
+	PresetCondition,
+	PresetDef,
+	PresetFeedbackRef,
+	PresetLocalVariable,
+	PresetOptions,
+} from './catalog/types.js'
 import type ModuleInstance from './main.js'
+import { feedbackOverrides, lookElements } from './style/kit.js'
 
-function styleFor(preset: (typeof PRESET_DEFS)[number]): CompanionButtonStyleProps {
-	const size = (preset.style.size ?? '14') as CompanionTextSize
-	return {
-		text: preset.style.text,
-		size,
-		color: preset.style.color,
-		bgcolor: preset.style.bgcolor,
-		show_topbar: false,
+type PresetValue = string | number | boolean | { isExpression: true; value: string }
+
+function presetOptions(options: PresetOptions | undefined): Record<string, PresetValue> {
+	const out: Record<string, PresetValue> = {}
+	for (const [key, value] of Object.entries(options ?? {})) {
+		out[key] = typeof value === 'object' ? { isExpression: true, value: value.expr } : value
 	}
+	return out
+}
+
+function actions(refs: readonly PresetActionRef[] | undefined): SomePresetActionEntry[] {
+	return (refs ?? []).map((r) => ({ actionId: r.actionId, options: presetOptions(r.options) }))
+}
+
+function condition(c: PresetCondition) {
+	return { feedbackId: c.feedbackId, options: presetOptions(c.options), isInverted: c.invert ?? false }
+}
+
+function feedback(preset: PresetDef, ref: PresetFeedbackRef): SomePresetLayeredFeedbackEntry {
+	const styleOverrides = feedbackOverrides(preset.look, ref)
+	if (ref.and?.length) {
+		return {
+			feedbackId: 'internal:logicOperator',
+			options: { operation: 'and' },
+			children: { default: [condition(ref), ...ref.and.map(condition)] },
+			styleOverrides,
+		}
+	}
+	return { ...condition(ref), styleOverrides }
+}
+
+function localVariable(v: PresetLocalVariable) {
+	return v.kind === 'simple'
+		? { variableName: v.name, variableType: 'simple' as const, startupValue: v.startup }
+		: {
+				variableName: v.name,
+				variableType: 'feedback' as const,
+				feedbackId: v.feedbackId,
+				options: presetOptions(v.options),
+			}
+}
+
+/** One layered Companion preset from a typed preset row. */
+export function layeredPreset(preset: PresetDef): CompanionLayeredButtonPresetDefinition {
+	const step: CompanionLayeredButtonPresetDefinition['steps'][number] = { down: actions(preset.press), up: [] }
+	if (preset.rotateLeft) step.rotate_left = actions(preset.rotateLeft)
+	if (preset.rotateRight) step.rotate_right = actions(preset.rotateRight)
+	const out: CompanionLayeredButtonPresetDefinition = {
+		type: 'layered',
+		name: preset.name,
+		canvas: { decoration: ButtonGraphicsDecorationType.None },
+		elements: lookElements(preset.look),
+		feedbacks: (preset.feedbacks ?? []).map((ref) => feedback(preset, ref)),
+		steps: [step],
+	}
+	if (preset.localVariables) out.localVariables = preset.localVariables.map(localVariable)
+	if (preset.keywords) out.keywords = preset.keywords
+	return out
+}
+
+/** Sections → groups: simple groups per section, a template group per templated preset. */
+export function presetStructure(defs: readonly PresetDef[] = PRESET_DEFS): CompanionPresetSection[] {
+	return PRESET_CATEGORIES.map((category) => {
+		const inCategory = defs.filter((p) => p.category === category.id)
+		const groups: CompanionPresetGroup[] = []
+		const sections = [...new Set(inCategory.map((p) => p.section))]
+		for (const section of sections) {
+			const name = PRESET_SECTION_NAMES[`${category.id}:${section}`] ?? section
+			const inSection = inCategory.filter((p) => p.section === section)
+			const plain = inSection.filter((p) => !p.template).map((p) => p.id)
+			if (plain.length > 0) groups.push({ id: `${category.id}_${section}`, type: 'simple', name, presets: plain })
+			for (const p of inSection.filter((x) => x.template)) {
+				groups.push({
+					id: `${category.id}_${p.id}`,
+					type: 'template',
+					name: p.name,
+					description: p.description,
+					presetId: p.id,
+					templateVariableName: p.template!.variable,
+					templateValues: p.template!.values.map((v) => ({ value: v.value, name: `${p.name}: ${v.name}` })),
+				})
+			}
+		}
+		return { id: category.id, name: category.name, description: category.description, definitions: groups }
+	})
+}
+
+export function buildPresets(defs: readonly PresetDef[] = PRESET_DEFS): {
+	structure: CompanionPresetSection[]
+	presets: CompanionPresetDefinitions
+} {
+	const presets: CompanionPresetDefinitions = {}
+	for (const def of defs) presets[def.id] = layeredPreset(def)
+	return { structure: presetStructure(defs), presets }
 }
 
 export function UpdatePresets(self: ModuleInstance): void {
-	const structure: CompanionPresetSection[] = [
-		{
-			id: 'transport',
-			name: 'Transport',
-			definitions: [
-				{
-					id: 'transport_basic',
-					name: 'GO / Stop',
-					type: 'simple',
-					presets: ['go', 'stop', 'toggle'],
-				},
-			],
-		},
-		{
-			id: 'browse',
-			name: 'Browse / commit',
-			definitions: [
-				{
-					id: 'songs',
-					name: 'Songs',
-					description: 'Focus prev / title (press = GO) / focus next',
-					type: 'simple',
-					presets: ['song_prev', 'song_display', 'song_next'],
-				},
-				{
-					id: 'sections',
-					name: 'Sections',
-					description: 'Focus prev / cursor (press = commit) / focus next',
-					type: 'simple',
-					presets: ['section_prev', 'section_display', 'section_next'],
-				},
-				{
-					id: 'pads',
-					name: 'Pad keys',
-					description: 'Pending prev / pending (press = commit) / next',
-					type: 'simple',
-					presets: ['pad_prev', 'pad_display', 'pad_next'],
-				},
-			],
-		},
-		{
-			id: 'click',
-			name: 'Click / tempo',
-			definitions: [
-				{
-					id: 'click_group',
-					name: 'Click',
-					type: 'simple',
-					presets: ['click_toggle', 'accents_toggle', 'tempo_down', 'tempo_up', 'tap_tempo'],
-				},
-			],
-		},
-		{
-			id: 'mixer',
-			name: 'Mixer',
-			definitions: [
-				{
-					id: 'mutes',
-					name: 'Mutes',
-					type: 'simple',
-					presets: ['mute_click', 'mute_pad', 'mute_master', 'mute_tracks', 'mute_guide'],
-				},
-			],
-		},
-		{
-			id: 'tracks_ui',
-			name: 'Tracks / UI',
-			definitions: [
-				{
-					id: 'tracks_view',
-					name: 'Tracks & panels',
-					type: 'simple',
-					presets: ['loop_toggle', 'tracks_play', 'mixer_panel', 'sidepane', 'pad_toggle'],
-				},
-			],
-		},
-	]
-
-	const presets: CompanionPresetDefinitions<ModuleSchema> = {}
-	for (const def of PRESET_DEFS) {
-		const feedbackIds = [...def.feedbackIds, ...(def.localFeedbackIds ?? [])]
-		presets[def.id] = {
-			type: 'simple',
-			name: def.name,
-			style: styleFor(def),
-			steps: [
-				{
-					down: def.actionIds.map((actionId) => ({ actionId, options: {} })),
-					up: [],
-				},
-			],
-			feedbacks: feedbackIds.map((feedbackId) => {
-				const style = FEEDBACK_BY_ID.get(feedbackId)?.defaultStyle
-				return {
-					feedbackId,
-					options: {},
-					style: style ? { bgcolor: style.bgcolor, color: style.color } : {},
-				}
-			}),
-		}
-	}
-
-	self.setPresetDefinitions(structure, presets)
+	const { structure, presets } = buildPresets()
+	self.setPresetDefinitions(structure, presets as never)
 }

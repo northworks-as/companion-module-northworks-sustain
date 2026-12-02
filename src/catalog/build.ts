@@ -1,10 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { FILL, HUES } from '../style/tokens.js'
 import { ACTION_DEFS } from './actions.js'
 import { CATALOG_FEEDBACK_DEFS } from './feedbacks.js'
-import { PRESET_DEFS } from './presets.js'
-import { CATALOG_SCHEMA_VERSION, MIN_COMPANION_VERSION, MODULE_ID, type CompanionCatalog } from './types.js'
+import { PRESET_DEFS } from './presets/index.js'
+import {
+	CATALOG_SCHEMA_VERSION,
+	MIN_COMPANION_VERSION,
+	MODULE_ID,
+	type CatalogStyle,
+	type CompanionCatalog,
+	type Look,
+	type PresetDef,
+} from './types.js'
 import { VARIABLE_DEFS } from './variables.js'
 
 function readModuleVersion(): string {
@@ -13,6 +22,29 @@ function readModuleVersion(): string {
 	const root = join(here, '..', '..')
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
 	return pkg.version
+}
+
+/** Flat projection of a layered look: schemaVersion 1 only knows text/size/color/bgcolor. */
+export function catalogStyle(look: Look): CatalogStyle {
+	const lines =
+		look.kind === 'button' || look.kind === 'meter'
+			? [look.label]
+			: [look.caption, look.value, look.sub].filter((s): s is string => Boolean(s))
+	return { text: lines.join('\\n'), size: '14', color: HUES[look.hue].bright, bgcolor: FILL }
+}
+
+const CATALOG_FEEDBACK_IDS = new Set(CATALOG_FEEDBACK_DEFS.map((f) => f.id))
+
+/** Press + rotary actions (schemaVersion 1 has no step/rotary bindings). */
+export function presetActionIds(preset: PresetDef): string[] {
+	const refs = [...(preset.press ?? []), ...(preset.rotateLeft ?? []), ...(preset.rotateRight ?? [])]
+	return [...new Set(refs.map((r) => r.actionId))]
+}
+
+/** Catalog-representable feedbacks the preset uses (local / value feedbacks are dropped). */
+export function presetFeedbackIds(preset: PresetDef): string[] {
+	const ids = (preset.feedbacks ?? []).flatMap((f) => [f.feedbackId, ...(f.and ?? []).map((c) => c.feedbackId)])
+	return [...new Set(ids)].filter((id) => CATALOG_FEEDBACK_IDS.has(id))
 }
 
 /** Build the sustain-facing catalog.json object from the typed tables. */
@@ -46,16 +78,16 @@ export function buildCatalog(moduleVersion = readModuleVersion()): CompanionCata
 			return row
 		}),
 		variables: VARIABLE_DEFS.map((v) => ({ ...v })),
-		presets: PRESET_DEFS.map(({ id, name, description, style, actionIds, feedbackIds, group }) => {
+		presets: PRESET_DEFS.map((preset) => {
 			const row: CompanionCatalog['presets'][number] = {
-				id,
-				name,
-				style: { ...style },
-				actionIds: [...actionIds],
-				feedbackIds: [...feedbackIds],
-				group,
+				id: preset.id,
+				name: preset.name,
+				style: catalogStyle(preset.look),
+				actionIds: presetActionIds(preset),
+				feedbackIds: presetFeedbackIds(preset),
+				group: preset.group,
 			}
-			if (description) row.description = description
+			if (preset.description) row.description = preset.description
 			return row
 		}),
 	}

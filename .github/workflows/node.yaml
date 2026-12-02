@@ -35,10 +35,9 @@ jobs:
           yarn build
         env:
           CI: true
-      - name: Catalog stale check
+      - name: Generated files stale check
         run: |
-          yarn generate:catalog
-          git diff --exit-code catalog.json
+          git diff --exit-code catalog.json src/style/icons.ts
         env:
           CI: true
       - name: Run lint

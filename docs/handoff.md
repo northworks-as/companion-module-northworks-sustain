@@ -18,33 +18,61 @@ and every feedback’s `topicField` against `ControlStatus`.
 
 ## Definitions are the source of truth
 
-Typed tables live under `src/catalog/` (`actions.ts`, `feedbacks.ts`,
-`variables.ts`, `presets.ts`). Companion `set*Definitions` and
-`scripts/generate-catalog.ts` both read them — ids must not live in two places.
+Typed tables live under `src/catalog/`: `actions.ts`, `feedbacks.ts`,
+`variables.ts` and `presets/` (one file per preset category). Companion
+`set*Definitions` and `scripts/generate-catalog.ts` both read them — ids must
+not live in two places.
 
-`yarn build` regenerates `catalog.json`. CI fails if it is stale
-(`git diff --exit-code catalog.json` after generate). Releases attach
-`catalog.json` as a GitHub release asset.
+`yarn build` regenerates `src/style/icons.ts` and `catalog.json`. CI fails if
+either is stale. Releases attach `catalog.json` as a GitHub release asset.
+
+## Companion 5.1 presets (layered)
+
+Minimum Companion is **5.1** (`MIN_COMPANION_VERSION`). Every preset is a
+layered button built by the style kit in `src/style/`:
+
+- `tokens.ts` mirrors sustain’s colour tokens (surface, hue colour / bright /
+  solid, 40 % rest edge, active wash).
+- A preset row describes a `look` (`button`, `key`, `meter`, `display`) and
+  feedbacks as semantic states (`active`, `running`, `warn`, `muted`, `dim`,
+  `flash`). `kit.ts` turns those into elements with stable ids (`fill`,
+  `frame`, `icon`, `icon_alt`, `label`, `caption`, `value`, `sub`, `gauge`)
+  and `styleOverrides`.
+- Icons are Material Symbols Rounded SVGs rasterised to PNG data URIs by
+  `scripts/generate-icons.ts` (`yarn generate:icons`), one per icon × hue.
+- Stem-type presets are **template groups** over a `role` local variable;
+  their label / level / gain come from value feedbacks (`role_label`,
+  `role_level`, `role_gain`) bound to preset local variables.
+- Dial presets bind `rotate_left` / `rotate_right` steps. Relative actions
+  (gain ±1 dB, view prev/next) read the current status and send an absolute
+  value on sustain’s real route; the last sent value is held for 500 ms so
+  fast detents accumulate before sustain echoes.
+
+## Catalog projection (schemaVersion 1)
+
+The catalog schema has no layered style, steps or feedback options, so
+`build.ts` projects:
+
+- `style`: flat text (caption / value / sub joined), hue-bright text, surface fill.
+- `actionIds`: press + rotate actions (deduplicated).
+- `feedbackIds`: catalog feedbacks only. Local or value feedbacks
+  (`focus_play_differs`, `section_cursor_differs`, `midi_sent_flash`, `api_ok`,
+  `role_level`, `role_gain`, `role_label`) are module-only.
 
 ## Connection
 
 On every TCP connect (including reconnect): `/sustain/connect` +
 `/sustain/subscribe` + `/sustain/version`. Status surfaces `bad-pin` /
-`locked`. Warns when `apiVersion !== 1`.
+`locked`. Warns when `apiVersion !== 1`. Connection and version also feed the
+module-local `session` block (`connected`, `api_version`, `api_ok`).
 
-## Choosers
-
-Three-key form: `[prev] [display: pending value, press = commit] [next]`.
-Song display press = `transport_go`. Dial `rotate` is metadata on the browse
-actions — no `/sustain/…/rotate` routes.
-
-Section amber is computed locally (`section_cursor_differs`); it is not in
-`catalog.json` (no ControlStatus field yet).
+Variables update diff-only and feedbacks re-check only for changed topics —
+`levels` arrives at up to 10 Hz.
 
 ## Tests
 
 ```bash
-yarn test   # OSC round-trip, mergeTopic, catalog generator, osc-args
+yarn test   # OSC round-trip, state, catalog + preset tables, osc-args, feedbacks, variables, layered render
 ```
 
 ## Release

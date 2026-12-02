@@ -1,5 +1,12 @@
-import { EQ_PARAMS, EQ_PARAM_LABELS } from './constants.js'
-import type { ActionDef } from './types.js'
+import {
+	EQ_PARAMS,
+	EQ_PARAM_LABELS,
+	JUMP_TIMINGS,
+	JUMP_TIMING_LABELS,
+	MIXER_BUS_LABELS,
+	type MixerBus,
+} from './constants.js'
+import type { ActionDef, CatalogGroup } from './types.js'
 
 const eqActions: ActionDef[] = EQ_PARAMS.map((param) => ({
 	id: `pad_eq_${param}`,
@@ -10,13 +17,87 @@ const eqActions: ActionDef[] = EQ_PARAMS.map((param) => ({
 	send: 'pad_eq_value',
 }))
 
+const jumpActions: ActionDef[] = JUMP_TIMINGS.map((timing) => ({
+	id: `jump_${timing}`,
+	name: `Jump: ${JUMP_TIMING_LABELS[timing]}`,
+	description: `Arm/fire the cued jump with ${timing} timing (Live ${JUMP_TIMING_LABELS[timing]}).`,
+	oscAddress: '/sustain/jump',
+	group: 'transport',
+	options: { timing },
+	send: 'jump_timing',
+}))
+
+type BusGain = { bus: MixerBus; prefix: string; address: `/sustain/${string}`; group: CatalogGroup; field: string }
+
+const BUS_GAINS: BusGain[] = [
+	{
+		bus: 'click',
+		prefix: 'mixer_click',
+		address: '/sustain/mixer/click/gain',
+		group: 'mixer',
+		field: 'mixer.clickGain',
+	},
+	{ bus: 'pad', prefix: 'mixer_pad', address: '/sustain/mixer/pad/gain', group: 'mixer', field: 'mixer.padGain' },
+	{
+		bus: 'master',
+		prefix: 'mixer_master',
+		address: '/sustain/mixer/master/gain',
+		group: 'mixer',
+		field: 'mixer.masterGain',
+	},
+	{ bus: 'tracks', prefix: 'tracks', address: '/sustain/tracks/gain', group: 'mixer', field: 'mixer.tracksGain' },
+	{
+		bus: 'guide',
+		prefix: 'tracks_guide',
+		address: '/sustain/tracks/guide/gain',
+		group: 'mixer',
+		field: 'mixer.guideGain',
+	},
+]
+
+const gainActions: ActionDef[] = BUS_GAINS.flatMap(({ bus, prefix, address, group, field }) => {
+	const label = MIXER_BUS_LABELS[bus]
+	return [
+		{
+			id: `${prefix}_gain`,
+			name: `Mixer: ${label} gain`,
+			description: `Set ${label.toLowerCase()} fader gain in dB (sent as linear, 1.0 = 0 dB).`,
+			oscAddress: address,
+			group,
+			send: 'gain_db',
+		},
+		{
+			id: `${prefix}_gain_down`,
+			name: `Mixer: ${label} gain −1 dB`,
+			description: `Nudge ${label.toLowerCase()} gain down 1 dB from the current status value.`,
+			oscAddress: address,
+			group,
+			rotate: 'left',
+			options: { step: -1 },
+			send: 'gain_step',
+			stateField: field,
+		},
+		{
+			id: `${prefix}_gain_up`,
+			name: `Mixer: ${label} gain +1 dB`,
+			description: `Nudge ${label.toLowerCase()} gain up 1 dB from the current status value.`,
+			oscAddress: address,
+			group,
+			rotate: 'right',
+			options: { step: 1 },
+			send: 'gain_step',
+			stateField: field,
+		},
+	] satisfies ActionDef[]
+})
+
 /** Single source of truth for Companion actions + catalog.json. */
 export const ACTION_DEFS: readonly ActionDef[] = [
 	{
-		id: 'transport_go',
-		name: 'Transport: GO',
+		id: 'transport_start',
+		name: 'Transport: Start',
 		description: 'Start / Enter — commits section cursor when set.',
-		oscAddress: '/sustain/transport/go',
+		oscAddress: '/sustain/transport/start',
 		group: 'transport',
 		send: 'none',
 	},
@@ -33,6 +114,14 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 		name: 'Transport: Toggle play',
 		description: 'Toggle start/stop.',
 		oscAddress: '/sustain/transport/toggle',
+		group: 'transport',
+		send: 'none',
+	},
+	{
+		id: 'transport_startstop',
+		name: 'Transport: Start/Stop',
+		description: 'Shared Start+Stop binding (same as the Keys/MIDI one).',
+		oscAddress: '/sustain/transport/startstop',
 		group: 'transport',
 		send: 'none',
 	},
@@ -54,11 +143,36 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 	},
 	{
 		id: 'loop_toggle',
-		name: 'Loop: Toggle',
+		name: 'Transport: Loop',
 		description: 'Toggle section loop.',
 		oscAddress: '/sustain/loop/toggle',
-		group: 'tracks',
+		group: 'transport',
 		send: 'none',
+	},
+	{
+		id: 'jump',
+		name: 'Jump: With timing',
+		description: 'Arm/fire the cued jump with a chosen timing (section, bar, beat, now).',
+		oscAddress: '/sustain/jump',
+		group: 'transport',
+		send: 'jump_timing',
+	},
+	...jumpActions,
+	{
+		id: 'jump_alt_fire',
+		name: 'Jump: Second button',
+		description: 'Fire the jump with the remembered JumpAlt timing (bar / beat / now), like Live’s second Jump button.',
+		oscAddress: '/sustain/jump',
+		group: 'transport',
+		send: 'jump_alt_current',
+	},
+	{
+		id: 'jump_alt_set',
+		name: 'Jump: Set second button timing',
+		description: 'Set the remembered JumpAlt timing (bar / beat / now).',
+		oscAddress: '/sustain/jump/alt',
+		group: 'transport',
+		send: 'jump_alt',
 	},
 	{
 		id: 'song_focus_next',
@@ -172,7 +286,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 	},
 	{
 		id: 'pad_toggle',
-		name: 'Pad: Toggle layer',
+		name: 'Pad: Play/Stop',
 		description: 'Start/stop the pad layer.',
 		oscAddress: '/sustain/pad/toggle',
 		group: 'pad',
@@ -197,7 +311,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 	...eqActions,
 	{
 		id: 'click_toggle',
-		name: 'Click: Toggle',
+		name: 'Click: Play/Stop',
 		description: 'Start/stop the click.',
 		oscAddress: '/sustain/click/toggle',
 		group: 'click',
@@ -217,6 +331,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 		description: 'Nudge song tempo down by 1 BPM.',
 		oscAddress: '/sustain/tempo/nudge',
 		group: 'click',
+		rotate: 'left',
 		options: { delta: -1 },
 		send: 'fixed_delta',
 	},
@@ -226,6 +341,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 		description: 'Nudge song tempo up by 1 BPM.',
 		oscAddress: '/sustain/tempo/nudge',
 		group: 'click',
+		rotate: 'right',
 		options: { delta: 1 },
 		send: 'fixed_delta',
 	},
@@ -286,6 +402,45 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 		send: 'mute',
 	},
 	{
+		id: 'tracks_role_mute',
+		name: 'Mixer: Stem type mute',
+		description: 'Toggle or set mute for every stem of one role (drums, bass, vocals, …).',
+		oscAddress: '/sustain/tracks/role/mute',
+		group: 'mixer',
+		send: 'role_mute',
+	},
+	...gainActions,
+	{
+		id: 'tracks_role_gain',
+		name: 'Mixer: Stem type gain',
+		description: 'Set the gain of one stem role in dB (sent as linear, 1.0 = 0 dB).',
+		oscAddress: '/sustain/tracks/role/gain',
+		group: 'mixer',
+		send: 'role_gain_db',
+	},
+	{
+		id: 'tracks_role_gain_down',
+		name: 'Mixer: Stem type gain −1 dB',
+		description: 'Nudge one stem role down 1 dB from the current status value.',
+		oscAddress: '/sustain/tracks/role/gain',
+		group: 'mixer',
+		rotate: 'left',
+		options: { step: -1 },
+		send: 'role_gain_step',
+		stateField: 'mixer.roleGain',
+	},
+	{
+		id: 'tracks_role_gain_up',
+		name: 'Mixer: Stem type gain +1 dB',
+		description: 'Nudge one stem role up 1 dB from the current status value.',
+		oscAddress: '/sustain/tracks/role/gain',
+		group: 'mixer',
+		rotate: 'right',
+		options: { step: 1 },
+		send: 'role_gain_step',
+		stateField: 'mixer.roleGain',
+	},
+	{
 		id: 'tracks_play',
 		name: 'Tracks: Play',
 		description: 'Start track playback with the song.',
@@ -300,6 +455,26 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 		oscAddress: '/sustain/view',
 		group: 'view',
 		send: 'view',
+	},
+	{
+		id: 'view_next',
+		name: 'UI: Next view',
+		description: 'Switch to the next Live view (workspace → players → click → pad → performance → monitor).',
+		oscAddress: '/sustain/view',
+		group: 'view',
+		rotate: 'right',
+		options: { step: 1 },
+		send: 'view_step',
+	},
+	{
+		id: 'view_prev',
+		name: 'UI: Previous view',
+		description: 'Switch to the previous Live view.',
+		oscAddress: '/sustain/view',
+		group: 'view',
+		rotate: 'left',
+		options: { step: -1 },
+		send: 'view_step',
 	},
 	{
 		id: 'mixer_panel_toggle',
