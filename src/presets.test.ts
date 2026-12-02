@@ -46,14 +46,22 @@ describe('buildPresets', () => {
 		const step = layered('rotary_level_tracks').steps[0]
 		expect(step.rotate_left?.map((a) => a.actionId)).toEqual(['tracks_gain_down'])
 		expect(step.rotate_right?.map((a) => a.actionId)).toEqual(['tracks_gain_up'])
-		expect(step.down.map((a) => a.actionId)).toEqual(['tracks_mute'])
+		expect(step.down).toEqual([{ actionId: 'tracks_mute', options: { mode: 'toggle' } }])
 	})
 
 	it('meters read dB variables through a gauge expression', () => {
 		const gauge = layered('mute_tracks').elements.find((e) => e.type === 'gauge')
 		expect(gauge && 'value' in gauge ? gauge.value : undefined).toEqual({
 			isExpression: true,
-			value: '$(northworks-sustain:level_tracks)',
+			// Coerce + fall back to floor: Companion getNumber defaults failures to 0 (= full bar).
+			value: '($(northworks-sustain:level_tracks) ?? -60) + 0',
+		})
+	})
+
+	it('mute meter presets bake mode=toggle so Companion accepts the press', () => {
+		expect(layered('mute_click').steps[0].down[0]).toEqual({
+			actionId: 'mixer_click_mute',
+			options: { mode: 'toggle' },
 		})
 	})
 
@@ -71,7 +79,7 @@ describe('buildPresets', () => {
 		expect(p.localVariables?.find((v) => v.variableName === 'role')?.variableType).toBe('simple')
 		expect(p.steps[0].down[0]).toEqual({
 			actionId: 'tracks_role_mute',
-			options: { role: { isExpression: true, value: '$(local:role)' } },
+			options: { role: { isExpression: true, value: '$(local:role)' }, mode: 'toggle' },
 		})
 	})
 })

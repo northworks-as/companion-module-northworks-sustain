@@ -29,6 +29,9 @@ export const ROLE_LOCALS: PresetLocalVariable[] = [
 
 export const ROLE_OPTION = role
 
+/** Companion validates dropdown options before the action runs; omit → no OSC. */
+export const MUTE_TOGGLE = { mode: 'toggle' as const }
+
 const busPresets: PresetDef[] = MIXER_BUSES.map((bus) => ({
 	id: `mute_${bus}`,
 	name: `Mute ${MIXER_BUS_LABELS[bus].toLowerCase()}`,
@@ -43,7 +46,7 @@ const busPresets: PresetDef[] = MIXER_BUSES.map((bus) => ({
 		level: { variable: `level_${bus}` },
 		sub: `${v(`gain_${bus}`)} dB`,
 	},
-	press: [{ actionId: BUS_MUTE[bus].action }],
+	press: [{ actionId: BUS_MUTE[bus].action, options: MUTE_TOGGLE }],
 	feedbacks: [fb(BUS_MUTE[bus].feedback, 'muted')],
 }))
 
@@ -64,7 +67,7 @@ export const MIXER_PRESETS: PresetDef[] = [
 			level: { local: 'level' },
 			sub: `${local('gain')} dB`,
 		},
-		press: [{ actionId: 'tracks_role_mute', options: { role } }],
+		press: [{ actionId: 'tracks_role_mute', options: { role, ...MUTE_TOGGLE } }],
 		feedbacks: [fb('role_muted', 'muted', { role })],
 		localVariables: ROLE_LOCALS,
 		template: ROLE_TEMPLATE,

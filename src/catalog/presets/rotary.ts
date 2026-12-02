@@ -1,7 +1,7 @@
 import { MIXER_BUSES, MIXER_BUS_LABELS } from '../constants.js'
 import type { PresetDef } from '../types.js'
 import { fb, local, v } from './helpers.js'
-import { BUS_MUTE, ROLE_LOCALS, ROLE_OPTION, ROLE_TEMPLATE } from './mixer.js'
+import { BUS_MUTE, MUTE_TOGGLE, ROLE_LOCALS, ROLE_OPTION, ROLE_TEMPLATE } from './mixer.js'
 
 /**
  * Stream Deck+ encoders: put the preset on the LCD cell above a dial.
@@ -23,7 +23,7 @@ const busRotaries: PresetDef[] = MIXER_BUSES.map((bus) => ({
 		value: `${v(`gain_${bus}`)} dB`,
 		level: { variable: `level_${bus}` },
 	},
-	press: [{ actionId: BUS_MUTE[bus].action }],
+	press: [{ actionId: BUS_MUTE[bus].action, options: MUTE_TOGGLE }],
 	rotateLeft: [{ actionId: `${BUS_MUTE[bus].gainPrefix}_gain_down` }],
 	rotateRight: [{ actionId: `${BUS_MUTE[bus].gainPrefix}_gain_up` }],
 	feedbacks: [fb(BUS_MUTE[bus].feedback, 'muted')],
@@ -129,7 +129,7 @@ export const ROTARY_PRESETS: PresetDef[] = [
 			value: `${local('gain')} dB`,
 			level: { local: 'level' },
 		},
-		press: [{ actionId: 'tracks_role_mute', options: { role: ROLE_OPTION } }],
+		press: [{ actionId: 'tracks_role_mute', options: { role: ROLE_OPTION, ...MUTE_TOGGLE } }],
 		rotateLeft: [{ actionId: 'tracks_role_gain_down', options: { role: ROLE_OPTION } }],
 		rotateRight: [{ actionId: 'tracks_role_gain_up', options: { role: ROLE_OPTION } }],
 		feedbacks: [fb('role_muted', 'muted', { role: ROLE_OPTION })],

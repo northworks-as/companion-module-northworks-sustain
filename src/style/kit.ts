@@ -54,6 +54,14 @@ function gaugeValue(level: LevelSource): string {
 	return 'variable' in level ? `$(${MODULE_ID}:${level.variable})` : `$(local:${level.local})`
 }
 
+/**
+ * Companion getNumber() defaults a failed expression to 0. With max=0 that draws a
+ * full bar. Coerce the level variable and fall back to the meter floor when missing.
+ */
+function gaugeExpression(level: LevelSource): string {
+	return `(${gaugeValue(level)} ?? ${DB_FLOOR}) + 0`
+}
+
 function gauge(level: LevelSource, box: { y: number; h: number }): ButtonGraphicsGaugeElement {
 	return {
 		type: 'gauge',
@@ -64,7 +72,7 @@ function gauge(level: LevelSource, box: { y: number; h: number }): ButtonGraphic
 		width: 76,
 		height: box.h,
 		orientation: 'horizontal',
-		value: { isExpression: true, value: gaugeValue(level) },
+		value: { isExpression: true, value: gaugeExpression(level) },
 		min: DB_FLOOR,
 		max: 0,
 		fillEnabled: true,
