@@ -4,8 +4,9 @@ import { fb, local, v } from './helpers.js'
 import { BUS_MUTE, MUTE_TOGGLE, ROLE_LOCALS, ROLE_OPTION, ROLE_TEMPLATE } from './mixer.js'
 
 /**
- * Stream Deck+ encoders: put the preset on the LCD cell above a dial.
- * Rotate = browse / nudge, press = commit / mute.
+ * Stream Deck+ encoders: place ONE preset on the encoder (LCD cell above the
+ * dial). That single instance owns rotate + press + live LCD text — Companion
+ * does not need a second copy of the same preset on the strip.
  */
 const base = { category: 'rotary' } as const
 
@@ -35,24 +36,39 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		...base,
 		id: 'rotary_pad',
 		name: 'Dial: Pad key',
-		description: 'Turn = pending key ±1 semitone, press = commit. Shows pending over sounding; amber when they differ.',
+		description:
+			'Turn = pending key ±1 semitone, press = commit. Shows pending over ▶ sounding; caption reads PLAYING while the pad runs; amber when pending differs.',
 		group: 'pad',
 		section: 'browse',
-		look: { kind: 'display', hue: 'pad', caption: 'PAD', value: v('pad_pending'), sub: `now ${v('pad_sounding')}` },
+		look: {
+			kind: 'display',
+			hue: 'pad',
+			caption: 'PAD',
+			value: v('pad_pending'),
+			sub: `▶ ${v('pad_sounding')}`,
+		},
 		press: [{ actionId: 'pad_commit' }],
 		rotateLeft: [{ actionId: 'pad_pending_prev' }],
 		rotateRight: [{ actionId: 'pad_pending_next' }],
-		feedbacks: [fb('pad_running', 'active'), fb('pad_pending_differs', 'warn')],
+		feedbacks: [
+			fb('pad_running', 'active'),
+			{
+				feedbackId: 'pad_running',
+				overrides: [{ element: 'caption', property: 'text', value: 'PLAYING' }],
+			},
+			fb('pad_pending_differs', 'warn'),
+		],
 		keywords: ['rotary', 'dial', 'encoder'],
 	},
 	{
 		...base,
 		id: 'rotary_tempo',
 		name: 'Dial: Tempo',
-		description: 'Turn = tempo ±1 BPM, press = tap. Shows the song BPM and signature.',
+		description:
+			'Turn = live click tempo ±1 BPM, press = tap. Shows click BPM (updates on nudge/tap) and the song signature.',
 		group: 'click',
 		section: 'browse',
-		look: { kind: 'display', hue: 'click', caption: 'TEMPO', value: v('song_bpm'), sub: v('song_sig') },
+		look: { kind: 'display', hue: 'click', caption: 'TEMPO', value: v('click_bpm'), sub: v('song_sig') },
 		press: [{ actionId: 'tempo_tap' }],
 		rotateLeft: [{ actionId: 'tempo_nudge_down' }],
 		rotateRight: [{ actionId: 'tempo_nudge_up' }],
@@ -64,15 +80,15 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		id: 'rotary_section',
 		name: 'Dial: Section',
 		description:
-			'Turn = walk the section cursor, press = commit. Amber while the cursor differs from the playing section.',
+			'Turn = walk the section cursor, press = commit. Shows index · type for cursor and playing section; amber while they differ.',
 		group: 'tracks',
 		section: 'browse',
 		look: {
 			kind: 'display',
 			hue: 'tracks',
 			caption: 'SECTION',
-			value: v('section_cursor_name'),
-			sub: `now ${v('section_current_name')}`,
+			value: v('section_cursor_label'),
+			sub: `now ${v('section_current_label')}`,
 		},
 		press: [{ actionId: 'section_commit' }],
 		rotateLeft: [{ actionId: 'section_focus_prev' }],

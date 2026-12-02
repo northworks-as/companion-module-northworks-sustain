@@ -35,10 +35,18 @@ export const PAD_PRESETS: PresetDef[] = [
 		id: 'pad_display',
 		name: 'Pad pending (commit)',
 		section: 'chooser',
-		description: 'Shows the pending key; press commits it. Amber when it differs from the sounding key.',
-		look: { kind: 'key', hue: 'pad', caption: 'PENDING', value: v('pad_pending'), sub: v('pad_sounding') },
+		description:
+			'Shows the pending key over ▶ sounding; press commits. Caption reads PLAYING while the pad runs; amber when pending differs.',
+		look: { kind: 'key', hue: 'pad', caption: 'PENDING', value: v('pad_pending'), sub: `▶ ${v('pad_sounding')}` },
 		press: [{ actionId: 'pad_commit' }],
-		feedbacks: [fb('pad_running', 'active'), fb('pad_pending_differs', 'warn')],
+		feedbacks: [
+			fb('pad_running', 'active'),
+			{
+				feedbackId: 'pad_running',
+				overrides: [{ element: 'caption', property: 'text', value: 'PLAYING' }],
+			},
+			fb('pad_pending_differs', 'warn'),
+		],
 	},
 	{
 		...base,

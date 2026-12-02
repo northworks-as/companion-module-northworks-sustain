@@ -49,6 +49,27 @@ describe('buildPresets', () => {
 		expect(step.down).toEqual([{ actionId: 'tracks_mute', options: { mode: 'toggle' } }])
 	})
 
+	it('rotary LCD text tracks live status like dedicated feedback presets', () => {
+		const textOf = (id: string, elementId: string) => {
+			const el = layered(id).elements.find((e) => e.id === elementId)
+			return el && 'text' in el ? el.text : undefined
+		}
+		// Tempo nudge updates click.bpm, not song.bpm — same live var as tap / fb_click_bpm.
+		expect(textOf('rotary_tempo', 'value')).toBe('$(northworks-sustain:click_bpm)')
+		expect(textOf('tap', 'value')).toBe('$(northworks-sustain:click_bpm)')
+		// Section dial shows index · type for cursor and playing section.
+		expect(textOf('rotary_section', 'value')).toBe('$(northworks-sustain:section_cursor_label)')
+		expect(textOf('rotary_section', 'sub')).toBe('now $(northworks-sustain:section_current_label)')
+		// Pad dial: ▶ sounding + PLAYING caption while running.
+		expect(textOf('rotary_pad', 'sub')).toBe('▶ $(northworks-sustain:pad_sounding)')
+		const padPlaying = layered('rotary_pad').feedbacks.find(
+			(f) => f.feedbackId === 'pad_running' && f.styleOverrides.some((o) => o.elementProperty === 'text'),
+		)
+		expect(padPlaying?.styleOverrides).toEqual(
+			expect.arrayContaining([{ elementId: 'caption', elementProperty: 'text', override: 'PLAYING' }]),
+		)
+	})
+
 	it('meters read dB variables through a gauge expression', () => {
 		const gauge = layered('mute_tracks').elements.find((e) => e.type === 'gauge')
 		expect(gauge && 'value' in gauge ? gauge.value : undefined).toEqual({
