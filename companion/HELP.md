@@ -3,7 +3,7 @@
 Bitfocus Companion connection for [sustain](https://sustainapp.music) — live setlists,
 click, pads and section transport over the desktop app’s OSC remote API.
 
-Requires **Companion 5.1 or newer** (layered buttons, Stream Deck + dials).
+Requires **Companion 5.1 or newer** (layered presets, gauges, rotary/LCD).
 
 ### Setup
 

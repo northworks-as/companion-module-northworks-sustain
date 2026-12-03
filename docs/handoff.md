@@ -28,8 +28,11 @@ either is stale. Releases attach `catalog.json` as a GitHub release asset.
 
 ## Companion 5.1 presets (layered)
 
-Minimum Companion is **5.1** (`MIN_COMPANION_VERSION`). Every preset is a
-layered button built by the style kit in `src/style/`:
+Minimum Companion is **5.1.0** (`MIN_COMPANION_VERSION` /
+`catalog.json` `minCompanionVersion`). The button redesign needs 5.1
+features (layered presets, gauges, rotary/LCD), so older Companion is
+unsupported. Every preset is a layered button built by the style kit in
+`src/style/`:
 
 - `tokens.ts` mirrors sustain’s colour tokens (surface, hue colour / bright /
   solid, 40 % rest edge, active wash).
