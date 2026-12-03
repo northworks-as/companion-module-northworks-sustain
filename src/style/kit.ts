@@ -21,7 +21,8 @@ export function iconKey(ref: IconRef): string {
 	return `${ref.name}:${ref.hue}`
 }
 
-function iconData(ref: IconRef): string {
+/** PNG data URI for a Material Symbol × hue (same bytes Companion embeds). */
+export function iconData(ref: IconRef): string {
 	const data = ICONS[iconKey(ref)]
 	if (!data) throw new Error(`Missing icon ${iconKey(ref)} — run yarn generate:icons`)
 	return data

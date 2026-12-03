@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { iconData } from '../style/kit.js'
 import { FILL, HUES } from '../style/tokens.js'
 import { ACTION_DEFS } from './actions.js'
 import { CATALOG_FEEDBACK_DEFS } from './feedbacks.js'
@@ -24,22 +25,56 @@ function readModuleVersion(): string {
 	return pkg.version
 }
 
-/** Flat projection of a layered look: schemaVersion 1 only knows text/size/color/bgcolor. */
+/**
+ * Flat projection of a layered look for catalog.json (schemaVersion 1).
+ * Always includes text/size/color/bgcolor; adds optional preview fields
+ * (kind / hue / png64 / caption / value / sub / gauge) for sustain Settings.
+ */
 export function catalogStyle(look: Look): CatalogStyle {
-	const lines =
-		look.kind === 'button' || look.kind === 'meter'
-			? [look.label]
-			: look.kind === 'split'
-				? [
-						look.left.caption,
-						look.left.value,
-						look.left.sub,
-						look.right.caption,
-						look.right.value,
-						look.right.sub,
-					].filter((s): s is string => Boolean(s))
-				: [look.caption, look.value, look.sub].filter((s): s is string => Boolean(s))
-	return { text: lines.join('\\n'), size: '14', color: HUES[look.hue].bright, bgcolor: FILL }
+	const base: CatalogStyle = {
+		text: '',
+		size: '14',
+		color: HUES[look.hue].bright,
+		bgcolor: FILL,
+		kind: look.kind,
+		hue: look.hue,
+	}
+
+	switch (look.kind) {
+		case 'button': {
+			base.text = look.label
+			if (look.icon) base.png64 = iconData(look.icon)
+			return base
+		}
+		case 'meter': {
+			base.text = look.label
+			base.caption = look.label
+			base.sub = look.sub
+			base.gauge = true
+			return base
+		}
+		case 'key':
+		case 'display': {
+			const lines = [look.caption, look.value, look.sub].filter((s): s is string => Boolean(s))
+			base.text = lines.join('\\n')
+			base.caption = look.caption
+			base.value = look.value
+			if (look.sub) base.sub = look.sub
+			return base
+		}
+		case 'split': {
+			const lines = [
+				look.left.caption,
+				look.left.value,
+				look.left.sub,
+				look.right.caption,
+				look.right.value,
+				look.right.sub,
+			].filter((s): s is string => Boolean(s))
+			base.text = lines.join('\\n')
+			return base
+		}
+	}
 }
 
 const CATALOG_FEEDBACK_IDS = new Set(CATALOG_FEEDBACK_DEFS.map((f) => f.id))
