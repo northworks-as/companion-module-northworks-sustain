@@ -45,7 +45,14 @@ describe('buildCatalog', () => {
 	it('excludes local / value feedbacks from the catalog', () => {
 		expect(CATALOG_FEEDBACK_DEFS.some((f) => f.local)).toBe(false)
 		const cat = buildCatalog('0.0.0')
-		for (const id of ['section_cursor_differs', 'role_level', 'api_ok', 'midi_sent_flash']) {
+		for (const id of [
+			'section_cursor_differs',
+			'section_cursor_active',
+			'section_cursor_is_cued',
+			'role_level',
+			'api_ok',
+			'midi_sent_flash',
+		]) {
 			expect(
 				cat.feedbacks.find((f) => f.id === id),
 				id,
@@ -92,9 +99,9 @@ describe('preset tables', () => {
 			click: 5,
 			mixer: 6,
 			views: 6,
-			rotary: 11,
-			feedback_view: 60,
-			feedback_action: 13,
+			rotary: 12,
+			feedback_view: 65,
+			feedback_action: 14,
 		})
 		expect(PRESET_CATEGORIES.map((c) => c.id).sort()).toEqual(Object.keys(counts).sort())
 	})

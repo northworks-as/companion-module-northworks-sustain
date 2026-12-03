@@ -23,13 +23,13 @@ When a feature is on, the key fills with its colour (sustain’s “active” lo
 | Section                | What you get                                                                                                                                              |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Transport              | Start, Stop, Prev, Next, Loop, Queue, Next bar, Next beat, Now, and **Second Jump** (follows the second Jump button in sustain).                          |
-| Pad                    | Pending-key chooser (prev / key / next), Play/Stop, one key per pad (green = sounding, amber = pending).                                                  |
+| Pad                    | Pending-key chooser (prev / key / next), Play/Stop, one key per pad (green = sounding, white focus = pending).                                            |
 | Click                  | Click Play/Stop, Accents, Tempo − / +, Tap.                                                                                                               |
 | Mixer                  | Mute buttons with a post-fader meter and fader dB for click, pad, master, tracks and guide, plus **Mute stem type** (one per role: drums, bass, vocals…). |
 | Views                  | One key per Live view.                                                                                                                                    |
-| Rotary (Stream Deck +) | Dial presets for the LCD strip: pad key, tempo, section, song, view, and a level dial per bus and stem type (turn = ±1 dB, press = mute).                 |
-| Feedback               | Status displays with no press action: song and setlist info, sections, jump countdown, pad, click, mutes, meters, view, MIDI, session.                    |
-| Feedback with actions  | Displays that also act when pressed (e.g. section name that re-cues it).                                                                                  |
+| Rotary (Stream Deck +) | Dial presets for the LCD strip: pad key, tempo, **song+section browse** (1-col and 2-col), song-only, view, and a level dial per bus and stem type.       |
+| Feedback               | Status displays with no press action: current / focused / cued song·section, jump countdown, pad, click, mutes, meters, view, MIDI, session.              |
+| Feedback with actions  | Displays that also act when pressed (e.g. focused section → commit).                                                                                      |
 
 Stem-type presets are template groups — pick the role in the preset list.
 

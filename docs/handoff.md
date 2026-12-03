@@ -33,11 +33,13 @@ layered button built by the style kit in `src/style/`:
 
 - `tokens.ts` mirrors sustain’s colour tokens (surface, hue colour / bright /
   solid, 40 % rest edge, active wash).
-- A preset row describes a `look` (`button`, `key`, `meter`, `display`) and
-  feedbacks as semantic states (`active`, `running`, `warn`, `muted`, `dim`,
-  `flash`). `kit.ts` turns those into elements with stable ids (`fill`,
-  `frame`, `icon`, `icon_alt`, `label`, `caption`, `value`, `sub`, `gauge`)
-  and `styleOverrides`.
+- A preset row describes a `look` (`button`, `key`, `meter`, `display`,
+  `split`) and feedbacks as semantic states (`active`, `running`, `warn`,
+  `muted`, `dim`, `focus`, `flash`). `kit.ts` turns those into elements with
+  stable ids (`fill`, `frame`, `icon`, `icon_alt`, `label`, `caption`,
+  `value`, `sub`, `gauge`; split: `frame_left` / `frame_right`, `left_*` /
+  `right_*`) and `styleOverrides`. `focus` is the white walk-cursor ring;
+  `split` is the two-column Stream Deck+ LCD.
 - Icons are Material Symbols Rounded SVGs rasterised to PNG data URIs by
   `scripts/generate-icons.ts` (`yarn generate:icons`), one per icon × hue.
 - Stem-type presets are **template groups** over a `role` local variable;

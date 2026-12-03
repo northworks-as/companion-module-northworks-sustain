@@ -17,7 +17,7 @@ const keyPresets: PresetDef[] = PAD_KEYS.map((key) => ({
 	description: `Play the ${key} pad now. Lit while sounding; amber when pending.`,
 	look: { kind: 'key', hue: 'pad', caption: 'PAD', value: key },
 	press: [{ actionId: 'pad_key', options: { key } }],
-	feedbacks: [fb('pad_key_pending', 'warn', { key }), fb('pad_key_sounding', 'active', { key })],
+	feedbacks: [fb('pad_key_pending', 'focus', { key }), fb('pad_key_sounding', 'active', { key })],
 }))
 
 export const PAD_PRESETS: PresetDef[] = [
@@ -45,7 +45,7 @@ export const PAD_PRESETS: PresetDef[] = [
 				feedbackId: 'pad_running',
 				overrides: [{ element: 'caption', property: 'text', value: 'PLAYING' }],
 			},
-			fb('pad_pending_differs', 'warn'),
+			fb('pad_pending_differs', 'focus'),
 		],
 	},
 	{

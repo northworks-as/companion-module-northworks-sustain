@@ -1,12 +1,19 @@
 import { MIXER_BUSES, MIXER_BUS_LABELS } from '../constants.js'
-import type { PresetDef } from '../types.js'
+import type { PresetDef, PresetFeedbackRef } from '../types.js'
+import { FILL, HUES, WHITE, mix } from '../../style/tokens.js'
 import { fb, local, v } from './helpers.js'
 import { BUS_MUTE, MUTE_TOGGLE, ROLE_LOCALS, ROLE_OPTION, ROLE_TEMPLATE } from './mixer.js'
+
+const focusWash = mix(WHITE, FILL, 0.12)
+const cueWash = mix(HUES.warning.color, FILL, 0.18)
 
 /**
  * Stream Deck+ encoders: place ONE preset on the encoder (LCD cell above the
  * dial). That single instance owns rotate + press + live LCD text — Companion
  * does not need a second copy of the same preset on the strip.
+ *
+ * Browse dials use `/sustain/section/focus/prev|next` which already walks
+ * songs and open sections (sustain trackNav), then `/sustain/section/commit`.
  */
 const base = { category: 'rotary' } as const
 
@@ -31,13 +38,58 @@ const busRotaries: PresetDef[] = MIXER_BUSES.map((bus) => ({
 	keywords: ['rotary', 'dial', 'encoder', 'fader'],
 }))
 
+/** White focus ring on the right column (sustain walk cursor). */
+const rightFocus: PresetFeedbackRef = {
+	feedbackId: 'section_cursor_active',
+	overrides: [
+		{ element: 'frame_right', property: 'borderColor', value: WHITE },
+		{ element: 'frame_right', property: 'color', value: focusWash },
+	],
+}
+
+/** Yellow when the right column’s focused section is the cued one. */
+const rightCued: PresetFeedbackRef = {
+	feedbackId: 'section_cursor_is_cued',
+	overrides: [
+		{ element: 'frame_right', property: 'borderColor', value: HUES.warning.color },
+		{ element: 'frame_right', property: 'color', value: cueWash },
+		{ element: 'right_value', property: 'color', value: HUES.warning.bright },
+	],
+}
+
+/** Left column keeps cue visible even when focus scrolls away. */
+const leftCued: PresetFeedbackRef[] = [
+	{
+		feedbackId: 'section_cued',
+		overrides: [
+			{ element: 'frame_left', property: 'borderColor', value: HUES.warning.color },
+			{ element: 'frame_left', property: 'color', value: cueWash },
+			{ element: 'left_sub', property: 'color', value: HUES.warning.bright },
+			{ element: 'left_sub', property: 'opacity', value: 100 },
+		],
+	},
+	{
+		feedbackId: 'section_cued',
+		invert: true,
+		overrides: [{ element: 'left_sub', property: 'opacity', value: 0 }],
+	},
+]
+
+const browseFeedbacks: PresetFeedbackRef[] = [
+	fb('playing', 'active'),
+	fb('loop', 'active'),
+	...leftCued,
+	rightFocus,
+	rightCued,
+]
+
 export const ROTARY_PRESETS: PresetDef[] = [
 	{
 		...base,
 		id: 'rotary_pad',
 		name: 'Dial: Pad key',
 		description:
-			'Turn = pending key ±1 semitone, press = commit. Shows pending over ▶ sounding; caption reads PLAYING while the pad runs; amber when pending differs.',
+			'Turn = pending key ±1 semitone, press = commit. Shows pending over ▶ sounding; caption reads PLAYING while the pad runs; white border when pending differs (sustain focus).',
 		group: 'pad',
 		section: 'browse',
 		look: {
@@ -56,7 +108,7 @@ export const ROTARY_PRESETS: PresetDef[] = [
 				feedbackId: 'pad_running',
 				overrides: [{ element: 'caption', property: 'text', value: 'PLAYING' }],
 			},
-			fb('pad_pending_differs', 'warn'),
+			fb('pad_pending_differs', 'focus'),
 		],
 		keywords: ['rotary', 'dial', 'encoder'],
 	},
@@ -77,31 +129,66 @@ export const ROTARY_PRESETS: PresetDef[] = [
 	},
 	{
 		...base,
-		id: 'rotary_section',
-		name: 'Dial: Section',
+		id: 'rotary_browse',
+		name: 'Dial: Song + section (1 col)',
 		description:
-			'Turn = walk the section cursor, press = commit. Shows Live section labels (e.g. Verse 3) for cursor and playing section; amber while they differ.',
+			'Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: focused section over playing song · current section; amber while focus differs.',
 		group: 'tracks',
 		section: 'browse',
 		look: {
 			kind: 'display',
 			hue: 'tracks',
-			caption: 'SECTION',
+			caption: v('song_title'),
 			value: v('section_cursor_label'),
-			sub: `now ${v('section_current_label')}`,
+			sub: `▶ ${v('playing_title')} · ${v('section_current_label')}`,
 		},
 		press: [{ actionId: 'section_commit' }],
 		rotateLeft: [{ actionId: 'section_focus_prev' }],
 		rotateRight: [{ actionId: 'section_focus_next' }],
-		feedbacks: [fb('loop', 'active'), fb('section_cursor_differs', 'warn')],
-		keywords: ['rotary', 'dial', 'encoder'],
+		feedbacks: [
+			fb('playing', 'active'),
+			fb('loop', 'active'),
+			fb('section_cursor_active', 'focus'),
+			fb('section_cursor_is_cued', 'warn'),
+			fb('section_cued', 'warn'),
+			fb('focus_play_differs', 'warn'),
+		],
+		keywords: ['rotary', 'dial', 'encoder', 'section', 'song', 'browse'],
+	},
+	{
+		...base,
+		id: 'rotary_browse_2col',
+		name: 'Dial: Song + section (2 col)',
+		description:
+			'Turn = walk song/section focus, press = commit. Two columns: LEFT = playing song · current section (yellow + CUED when a section is cued); RIGHT = focused song · cursor (white focus ring; yellow when cursor is the cued section).',
+		group: 'tracks',
+		section: 'browse',
+		look: {
+			kind: 'split',
+			hue: 'tracks',
+			left: {
+				caption: v('playing_title'),
+				value: v('section_current_label'),
+				sub: v('section_cued_label'),
+			},
+			right: {
+				caption: v('song_title'),
+				value: v('section_cursor_label'),
+				sub: 'FOCUS',
+			},
+		},
+		press: [{ actionId: 'section_commit' }],
+		rotateLeft: [{ actionId: 'section_focus_prev' }],
+		rotateRight: [{ actionId: 'section_focus_next' }],
+		feedbacks: browseFeedbacks,
+		keywords: ['rotary', 'dial', 'encoder', 'section', 'song', 'browse', 'two-column'],
 	},
 	{
 		...base,
 		id: 'rotary_song',
 		name: 'Dial: Song',
 		description:
-			'Turn = focus song, press = Start. Shows the focused song over the playing one; amber when they differ.',
+			'Turn = focus song only, press = Start. Shows the focused song over the playing one; amber when they differ. Prefer Dial: Song + section when you want section walking too.',
 		group: 'song',
 		section: 'browse',
 		look: {
