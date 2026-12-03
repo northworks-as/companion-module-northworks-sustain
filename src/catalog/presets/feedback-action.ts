@@ -1,4 +1,5 @@
 import type { PresetDef } from '../types.js'
+import { focusedSongSectionChrome, redBorder, songDialChrome, whiteBorder, jumpWaiting } from './browse-chrome.js'
 import { fb, v } from './helpers.js'
 
 const base = { category: 'feedback_action', section: 'with_actions' } as const
@@ -37,73 +38,85 @@ export const FEEDBACK_ACTION_PRESETS: PresetDef[] = [
 		id: 'fbx_section_cursor_commit',
 		name: 'Focused section → commit',
 		description:
-			'Shows the section cursor as Live label; press commits it. White focus border while set; yellow when it is cued.',
+			'Shows the section cursor as Live label; press commits it. Red when it is the playing section, white while focused elsewhere; yellow only while a jump waits.',
 		group: 'tracks',
 		look: {
 			kind: 'display',
-			hue: 'tracks',
+			hue: 'neutral',
 			caption: 'FOCUS',
 			value: v('section_cursor_label'),
 			sub: `now ${v('section_current_label')}`,
 		},
 		press: [{ actionId: 'section_commit' }],
-		feedbacks: [fb('section_cursor_active', 'focus'), fb('section_cursor_is_cued', 'warn')],
+		feedbacks: [
+			{
+				feedbackId: 'section_cursor_active',
+				and: [{ feedbackId: 'section_cursor_differs', invert: true }],
+				overrides: redBorder('frame'),
+			},
+			{
+				feedbackId: 'section_cursor_differs',
+				overrides: whiteBorder('frame'),
+			},
+			jumpWaiting('frame'),
+		],
 	},
 	{
 		...base,
 		id: 'fbx_focused_song_section_commit',
 		name: 'Focused song · section → commit',
-		description: 'Focused song over section cursor; press commits (section commit / Start). White while focus differs.',
+		description:
+			'Focused song over section cursor; press commits (section commit / Start). Red when focus is playing, white when focused elsewhere; yellow only while a jump waits.',
 		group: 'tracks',
 		look: {
 			kind: 'display',
-			hue: 'tracks',
+			hue: 'neutral',
 			caption: v('song_title'),
 			value: v('section_cursor_label'),
 			sub: `▶ ${v('playing_title')} · ${v('section_current_label')}`,
 		},
 		press: [{ actionId: 'section_commit' }],
-		feedbacks: [
-			fb('section_cursor_active', 'focus'),
-			fb('focus_play_differs', 'focus'),
-			fb('section_cursor_is_cued', 'warn'),
-		],
+		feedbacks: focusedSongSectionChrome,
 	},
 	{
 		...base,
 		id: 'fbx_section_current_cue',
 		name: 'Current section → cue again',
-		description: 'Shows the playing section as Live label; press cues it again by index.',
+		description: 'Shows the playing section as Live label; press cues it again by index. Red while playing.',
 		group: 'tracks',
-		look: { kind: 'display', hue: 'tracks', caption: 'SECTION', value: v('section_current_label') },
+		look: { kind: 'display', hue: 'neutral', caption: 'SECTION', value: v('section_current_label') },
 		press: [{ actionId: 'section_cue_index', options: { index: { expr: v('section_current_index') } } }],
-		feedbacks: [fb('section_cued', 'active')],
+		feedbacks: [{ feedbackId: 'playing', overrides: redBorder('frame') }, fb('section_cued', 'active')],
 	},
 	{
 		...base,
 		id: 'fbx_focused_song_start',
 		name: 'Focused song → Start',
-		description: 'Shows the focused song; press starts it.',
+		description:
+			'Shows the focused song; press starts it. Red when that song is playing, white when focused elsewhere; yellow only while a jump waits.',
 		group: 'song',
 		look: {
 			kind: 'display',
-			hue: 'accent',
+			hue: 'neutral',
 			caption: `SONG ${v('song_index')}`,
 			value: v('song_title'),
 			sub: v('song_bpm_sig'),
 		},
 		press: [{ actionId: 'transport_start' }],
-		feedbacks: [fb('focus_play_differs', 'warn')],
+		feedbacks: songDialChrome,
 	},
 	{
 		...base,
 		id: 'fbx_playing_song_stop',
 		name: 'Playing song → Stop',
-		description: 'Shows the playing song; press stops it.',
+		description: 'Shows the playing song; press stops it. Red while playing.',
 		group: 'song',
-		look: { kind: 'display', hue: 'danger', caption: 'PLAYING', value: v('playing_title'), sub: v('playing_bpm_sig') },
+		look: { kind: 'display', hue: 'neutral', caption: 'PLAYING', value: v('playing_title'), sub: v('playing_bpm_sig') },
 		press: [{ actionId: 'transport_stop' }],
-		feedbacks: [fb('playing', 'active'), { ...fb('playing', 'dim'), invert: true }],
+		feedbacks: [
+			{ feedbackId: 'playing', overrides: redBorder('frame') },
+			{ ...fb('playing', 'dim'), invert: true },
+		],
 	},
 	{
 		...base,

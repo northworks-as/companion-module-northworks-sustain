@@ -10,6 +10,8 @@ export const TEXT_HIGH = 0xf4f4f4
 export const TEXT_MID = 0x989898
 export const TEXT_LOW = 0x666666
 export const WHITE = 0xffffff
+/** --rec: playing / current edge (SongRow / section playing chrome). */
+export const REC = 0xe5484d
 
 export type HueTokens = {
 	/** --ui-color: glyph, active border. */
@@ -22,7 +24,7 @@ export type HueTokens = {
 
 export const HUES: Record<Hue, HueTokens> = {
 	accent: { color: 0x2f9c68, bright: 0x48b57e, solid: 0x14683f },
-	danger: { color: 0xe06e5a, bright: 0xea8f7d, solid: 0xe5484d },
+	danger: { color: 0xe06e5a, bright: 0xea8f7d, solid: REC },
 	warning: { color: 0xf5a524, bright: 0xf7bb54, solid: 0x7a4f0f },
 	tracks: { color: 0xb47ab7, bright: 0xcb95ce, solid: 0x673e69 },
 	pad: { color: 0x7f8cd5, bright: 0x98a6ea, solid: 0x424b7e },

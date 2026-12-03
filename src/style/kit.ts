@@ -8,7 +8,7 @@ import type { Hue, IconRef, LevelSource, Look, PresetFeedbackRef, PresetState, S
 import { MODULE_ID } from '../catalog/types.js'
 import { DB_FLOOR } from '../catalog/constants.js'
 import { ICONS } from './icons.js'
-import { FILL, HUES, METER_STOPS, TEXT_HIGH, TEXT_MID, WHITE, activeEdge, edge, mix, wash } from './tokens.js'
+import { FILL, HUES, METER_STOPS, REC, TEXT_HIGH, TEXT_MID, WHITE, activeEdge, edge, mix, wash } from './tokens.js'
 
 /**
  * Layered “sustain button”: dark fill, thin hue frame, tinted glyph, white label.
@@ -103,7 +103,8 @@ function chrome(hue: Hue): SomeButtonGraphicsElement[] {
 	]
 }
 
-function columnFrame(id: 'frame_left' | 'frame_right', hue: Hue, x: number): SomeButtonGraphicsElement {
+function columnFrame(id: 'frame_left' | 'frame_right', hue: Hue, x: number, strong = false): SomeButtonGraphicsElement {
+	const borderColor = strong ? (hue === 'danger' ? REC : activeEdge(hue)) : edge(hue)
 	return {
 		type: 'box',
 		id,
@@ -112,10 +113,10 @@ function columnFrame(id: 'frame_left' | 'frame_right', hue: Hue, x: number): Som
 		y: 4,
 		width: 44,
 		height: 92,
-		color: FILL,
+		color: strong && hue === 'danger' ? mix(REC, FILL, 0.08) : FILL,
 		cornerRadius: 8,
 		borderWidth: 3,
-		borderColor: edge(hue),
+		borderColor,
 		borderPosition: 'inside',
 	}
 }
@@ -193,12 +194,14 @@ export function lookElements(look: Look): SomeButtonGraphicsElement[] {
 			return out
 		}
 		case 'split': {
+			const leftHue = look.leftHue ?? look.hue
+			const rightHue = look.rightHue ?? look.hue
 			return [
 				{ type: 'box', id: 'fill', name: 'fill', x: 0, y: 0, width: 100, height: 100, color: FILL },
-				columnFrame('frame_left', look.hue, 4),
-				columnFrame('frame_right', look.hue, 52),
-				...columnTexts('left', look.left, look.hue, 4),
-				...columnTexts('right', look.right, look.hue, 52),
+				columnFrame('frame_left', leftHue, 4, look.leftStrong),
+				columnFrame('frame_right', rightHue, 52, look.rightStrong),
+				...columnTexts('left', look.left, leftHue, 4),
+				...columnTexts('right', look.right, rightHue, 52),
 			]
 		}
 	}
