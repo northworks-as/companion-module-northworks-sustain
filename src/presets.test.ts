@@ -54,19 +54,75 @@ describe('buildPresets', () => {
 			const el = layered(id).elements.find((e) => e.id === elementId)
 			return el && 'text' in el ? el.text : undefined
 		}
+		const borderOf = (id: string, elementId: string) => {
+			const el = layered(id).elements.find((e) => e.id === elementId)
+			return el && 'borderColor' in el ? el.borderColor : undefined
+		}
+		const hasBorder = (id: string, color: number) =>
+			layered(id).feedbacks.some((f) =>
+				f.styleOverrides.some((o) => o.elementProperty === 'borderColor' && o.override === color),
+			)
+		const REC = 0xe5484d
+		const WHITE = 0xffffff
+		const YELLOW = 0xf5a524
+
 		// Tempo nudge updates click.bpm, not song.bpm — same live var as tap / fb_click_bpm.
 		expect(textOf('rotary_tempo', 'value')).toBe('$(northworks-sustain:click_bpm)')
 		expect(textOf('tap', 'value')).toBe('$(northworks-sustain:click_bpm)')
-		// Browse dial (1 col): focused section over playing song · current section.
+		// Browse dial (1 col): section layout by default; song-big when cursor inactive.
+		expect(textOf('rotary_browse', 'caption')).toBe('$(northworks-sustain:song_title)')
 		expect(textOf('rotary_browse', 'value')).toBe('$(northworks-sustain:section_cursor_label)')
 		expect(textOf('rotary_browse', 'sub')).toBe(
 			'▶ $(northworks-sustain:playing_title) · $(northworks-sustain:section_current_label)',
 		)
-		// Browse dial (2 col): left = current, right = focused.
+		const songBig = layered('rotary_browse').feedbacks.find(
+			(f) =>
+				f.feedbackId === 'section_cursor_active' &&
+				f.isInverted &&
+				f.styleOverrides.some((o) => o.elementId === 'value' && o.override === '$(northworks-sustain:song_title)'),
+		)
+		expect(songBig).toBeTruthy()
+		expect(hasBorder('rotary_browse', REC)).toBe(true)
+		expect(hasBorder('rotary_browse', WHITE)).toBe(true)
+		expect(hasBorder('rotary_browse', YELLOW)).toBe(true)
+		expect(
+			layered('rotary_browse').feedbacks.some(
+				(f) => f.feedbackId === 'jump_waiting' && f.styleOverrides.some((o) => o.override === YELLOW),
+			),
+		).toBe(true)
+		// No purple/green “playing active” or cue-column yellow on the 1-col dial.
+		expect(layered('rotary_browse').feedbacks.some((f) => f.feedbackId === 'playing')).toBe(false)
+		expect(layered('rotary_browse').feedbacks.some((f) => f.feedbackId === 'section_cursor_is_cued')).toBe(false)
+
+		// Browse dial (2 col): left = current (always red), right = focused.
 		expect(textOf('rotary_browse_2col', 'left_value')).toBe('$(northworks-sustain:section_current_label)')
 		expect(textOf('rotary_browse_2col', 'right_value')).toBe('$(northworks-sustain:section_cursor_label)')
-		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_left')).toBe(true)
+		expect(borderOf('rotary_browse_2col', 'frame_left')).toBe(REC)
 		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_right')).toBe(true)
+		// Left cue: yellow label only — never yellow the left frame via section_cued.
+		const leftCued = layered('rotary_browse_2col').feedbacks.filter((f) => f.feedbackId === 'section_cued')
+		expect(leftCued.length).toBeGreaterThan(0)
+		expect(leftCued.every((f) => f.styleOverrides.every((o) => o.elementId === 'left_sub'))).toBe(true)
+		expect(hasBorder('rotary_browse_2col', WHITE)).toBe(true)
+		expect(
+			layered('rotary_browse_2col').feedbacks.some(
+				(f) =>
+					f.feedbackId === 'jump_waiting' &&
+					f.styleOverrides.some((o) => o.elementId === 'frame_right' && o.override === YELLOW),
+			),
+		).toBe(true)
+		expect(
+			layered('rotary_browse_2col').feedbacks.some(
+				(f) => f.feedbackId === 'jump_waiting' && f.styleOverrides.some((o) => o.elementId === 'frame_left'),
+			),
+		).toBe(false)
+
+		// Song dial: never green hue; red / white / yellow jump only.
+		expect(layered('rotary_song').elements.find((e) => e.id === 'frame' && 'borderColor' in e)).toBeTruthy()
+		expect(hasBorder('rotary_song', REC)).toBe(true)
+		expect(hasBorder('rotary_song', WHITE)).toBe(true)
+		expect(layered('rotary_song').feedbacks.some((f) => f.feedbackId === 'playing' && !('children' in f))).toBe(false)
+
 		// Pad dial: ▶ sounding + PLAYING caption while running; white focus when pending differs.
 		expect(textOf('rotary_pad', 'sub')).toBe('▶ $(northworks-sustain:pad_sounding)')
 		const padPlaying = layered('rotary_pad').feedbacks.find(

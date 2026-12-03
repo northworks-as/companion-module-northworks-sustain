@@ -128,7 +128,7 @@ export type PresetActionRef = { actionId: string; options?: PresetOptions }
  * Semantic feedback effect; the style kit maps it onto layered elements.
  * - `active`: hue wash + full-hue border (sustain `data-active`)
  * - `running`: active + swap to the alt icon/label (Play ↔ Stop)
- * - `warn`: amber border + value (cued / mismatch)
+ * - `warn`: amber border + value (jump waiting / dedicated cue displays)
  * - `muted`: danger wash, sub line reads MUTED
  * - `dim`: value fades (idle)
  * - `focus`: white border (sustain walk-cursor / focused pad)
@@ -173,7 +173,18 @@ export type Look =
 	| { kind: 'meter'; hue: Hue; label: string; level: LevelSource; sub: string }
 	| { kind: 'display'; hue: Hue; caption: string; value: string; sub?: string; level?: LevelSource }
 	/** Two framed text columns (current | focused) for rotary LCDs. */
-	| { kind: 'split'; hue: Hue; left: SplitColumn; right: SplitColumn }
+	| {
+			kind: 'split'
+			hue: Hue
+			left: SplitColumn
+			right: SplitColumn
+			/** Default left / right frame hues (fall back to `hue`). */
+			leftHue?: Hue
+			rightHue?: Hue
+			/** Full-strength border (playing chrome) instead of rest edge. */
+			leftStrong?: boolean
+			rightStrong?: boolean
+	  }
 
 export type PresetCategory =
 	'transport' | 'pad' | 'click' | 'mixer' | 'views' | 'rotary' | 'feedback_view' | 'feedback_action'

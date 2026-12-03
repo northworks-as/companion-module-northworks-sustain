@@ -2561,7 +2561,7 @@
 			"style": {
 				"text": "$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cursor_label)\\n▶ $(northworks-sustain:playing_title) · $(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
@@ -2571,11 +2571,10 @@
 			],
 			"feedbackIds": [
 				"playing",
-				"loop",
-				"section_cued"
+				"jump_waiting"
 			],
 			"group": "tracks",
-			"description": "Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: focused section over playing song · current section; amber while focus differs."
+			"description": "Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: big section name with song above, or big song name when the cursor is on a song. Red when focus is the playing section/song, white when focused elsewhere, yellow only while a jump waits."
 		},
 		{
 			"id": "rotary_browse_2col",
@@ -2583,7 +2582,7 @@
 			"style": {
 				"text": "$(northworks-sustain:playing_title)\\n$(northworks-sustain:section_current_label)\\n$(northworks-sustain:section_cued_label)\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cursor_label)\\nFOCUS",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
@@ -2592,12 +2591,12 @@
 				"section_focus_next"
 			],
 			"feedbackIds": [
+				"section_cued",
 				"playing",
-				"loop",
-				"section_cued"
+				"jump_waiting"
 			],
 			"group": "tracks",
-			"description": "Turn = walk song/section focus, press = commit. Two columns: LEFT = playing song · current section (yellow + CUED when a section is cued); RIGHT = focused song · cursor (white focus ring; yellow when cursor is the cued section)."
+			"description": "Turn = walk song/section focus, press = commit. Two columns: LEFT = playing song · current section (always red; small yellow cue label when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits)."
 		},
 		{
 			"id": "rotary_song",
@@ -2605,7 +2604,7 @@
 			"style": {
 				"text": "SONG $(northworks-sustain:song_index)\\n$(northworks-sustain:song_title)\\n▶ $(northworks-sustain:playing_title)",
 				"size": "14",
-				"color": 4765054,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
@@ -2614,10 +2613,11 @@
 				"song_focus_next"
 			],
 			"feedbackIds": [
-				"playing"
+				"playing",
+				"jump_waiting"
 			],
 			"group": "song",
-			"description": "Turn = focus song only, press = Start. Shows the focused song over the playing one; amber when they differ. Prefer Dial: Song + section when you want section walking too."
+			"description": "Turn = focus song only, press = Start. Shows the focused song over the playing one. Red when that song is playing/current, white when focused elsewhere, yellow only while a jump waits. Prefer Dial: Song + section when you want section walking too."
 		},
 		{
 			"id": "rotary_view",
@@ -3001,13 +3001,16 @@
 			"style": {
 				"text": "NEXT UP\\n$(northworks-sustain:song_title)\\n▶ $(northworks-sustain:playing_title)",
 				"size": "14",
-				"color": 4765054,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing",
+				"jump_waiting"
+			],
 			"group": "song",
-			"description": "Focused song over the playing one; amber while they differ."
+			"description": "Focused song over the playing one; white while they differ, yellow only while a jump waits."
 		},
 		{
 			"id": "fb_current_song",
@@ -3015,7 +3018,7 @@
 			"style": {
 				"text": "NOW\\n$(northworks-sustain:playing_title)\\n$(northworks-sustain:playing_meta)",
 				"size": "14",
-				"color": 4765054,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
@@ -3023,7 +3026,7 @@
 				"playing"
 			],
 			"group": "song",
-			"description": "Playing song title (for 1-column layouts next to a section dial)."
+			"description": "Playing song title (for 1-column layouts next to a section dial); red while playing."
 		},
 		{
 			"id": "fb_focused_song",
@@ -3031,13 +3034,16 @@
 			"style": {
 				"text": "FOCUS\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:song_meta)",
 				"size": "14",
-				"color": 4765054,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing",
+				"jump_waiting"
+			],
 			"group": "song",
-			"description": "Focused setlist song; white border while it differs from playing."
+			"description": "Focused setlist song; red when it is playing, white while it differs; yellow only while a jump waits."
 		},
 		{
 			"id": "fb_section_current",
@@ -3045,13 +3051,15 @@
 			"style": {
 				"text": "NOW\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing"
+			],
 			"group": "tracks",
-			"description": "Playing section as Live label (e.g. “Verse 3”)."
+			"description": "Playing section as Live label (e.g. “Verse 3”); red while playing."
 		},
 		{
 			"id": "fb_section_current_index",
@@ -3059,11 +3067,13 @@
 			"style": {
 				"text": "SECTION #\\n$(northworks-sustain:section_current_index)\\n$(northworks-sustain:section_current_name)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing"
+			],
 			"group": "tracks",
 			"description": "1-based index of the playing section (number only)."
 		},
@@ -3073,7 +3083,7 @@
 			"style": {
 				"text": "$(northworks-sustain:playing_title)\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
@@ -3081,7 +3091,7 @@
 				"playing"
 			],
 			"group": "tracks",
-			"description": "Playing song over the current section Live label."
+			"description": "Playing song over the current section Live label; red while playing."
 		},
 		{
 			"id": "fb_section_cued",
@@ -3089,7 +3099,7 @@
 			"style": {
 				"text": "CUED\\n$(northworks-sustain:section_cued_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
@@ -3097,7 +3107,7 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Cued section as Live label; yellow while one is cued."
+			"description": "Cued section as Live label; yellow while one is cued (dedicated cue display)."
 		},
 		{
 			"id": "fb_cued_song_section",
@@ -3105,7 +3115,7 @@
 			"style": {
 				"text": "$(northworks-sustain:playing_title)\\n$(northworks-sustain:section_cued_label)\\nCUED",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
@@ -3113,7 +3123,7 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Playing song (cue host) over the cued section Live label; yellow while a section is cued. Sustain has no separate cued-song index."
+			"description": "Playing song (cue host) over the cued section Live label; yellow while a section is cued (dedicated cue display). Sustain has no separate cued-song index."
 		},
 		{
 			"id": "fb_section_cursor",
@@ -3121,13 +3131,15 @@
 			"style": {
 				"text": "FOCUS\\n$(northworks-sustain:section_cursor_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"jump_waiting"
+			],
 			"group": "tracks",
-			"description": "Section cursor as Live label; white focus border while set; yellow when it is the cued section."
+			"description": "Section cursor as Live label; red when it is the playing section, white while focused elsewhere; yellow only while a jump waits."
 		},
 		{
 			"id": "fb_focused_song_section",
@@ -3135,13 +3147,16 @@
 			"style": {
 				"text": "$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cursor_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing",
+				"jump_waiting"
+			],
 			"group": "tracks",
-			"description": "Focused song over the section cursor Live label; white while focus differs."
+			"description": "Focused song over the section cursor Live label; red when focus is the playing section/song, white when focused elsewhere; yellow only while a jump waits."
 		},
 		{
 			"id": "fb_section_loop",
@@ -3798,15 +3813,17 @@
 			"style": {
 				"text": "FOCUS\\n$(northworks-sustain:section_cursor_label)\\nnow $(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"section_commit"
 			],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"jump_waiting"
+			],
 			"group": "tracks",
-			"description": "Shows the section cursor as Live label; press commits it. White focus border while set; yellow when it is cued."
+			"description": "Shows the section cursor as Live label; press commits it. Red when it is the playing section, white while focused elsewhere; yellow only while a jump waits."
 		},
 		{
 			"id": "fbx_focused_song_section_commit",
@@ -3814,15 +3831,18 @@
 			"style": {
 				"text": "$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cursor_label)\\n▶ $(northworks-sustain:playing_title) · $(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"section_commit"
 			],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing",
+				"jump_waiting"
+			],
 			"group": "tracks",
-			"description": "Focused song over section cursor; press commits (section commit / Start). White while focus differs."
+			"description": "Focused song over section cursor; press commits (section commit / Start). Red when focus is playing, white when focused elsewhere; yellow only while a jump waits."
 		},
 		{
 			"id": "fbx_section_current_cue",
@@ -3830,17 +3850,18 @@
 			"style": {
 				"text": "SECTION\\n$(northworks-sustain:section_current_label)",
 				"size": "14",
-				"color": 13342158,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"section_cue_index"
 			],
 			"feedbackIds": [
+				"playing",
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Shows the playing section as Live label; press cues it again by index."
+			"description": "Shows the playing section as Live label; press cues it again by index. Red while playing."
 		},
 		{
 			"id": "fbx_focused_song_start",
@@ -3848,15 +3869,18 @@
 			"style": {
 				"text": "SONG $(northworks-sustain:song_index)\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:song_bpm_sig)",
 				"size": "14",
-				"color": 4765054,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
 				"transport_start"
 			],
-			"feedbackIds": [],
+			"feedbackIds": [
+				"playing",
+				"jump_waiting"
+			],
 			"group": "song",
-			"description": "Shows the focused song; press starts it."
+			"description": "Shows the focused song; press starts it. Red when that song is playing, white when focused elsewhere; yellow only while a jump waits."
 		},
 		{
 			"id": "fbx_playing_song_stop",
@@ -3864,7 +3888,7 @@
 			"style": {
 				"text": "PLAYING\\n$(northworks-sustain:playing_title)\\n$(northworks-sustain:playing_bpm_sig)",
 				"size": "14",
-				"color": 15372157,
+				"color": 16053492,
 				"bgcolor": 1644825
 			},
 			"actionIds": [
@@ -3874,7 +3898,7 @@
 				"playing"
 			],
 			"group": "song",
-			"description": "Shows the playing song; press stops it."
+			"description": "Shows the playing song; press stops it. Red while playing."
 		},
 		{
 			"id": "fbx_click_play_stop",
