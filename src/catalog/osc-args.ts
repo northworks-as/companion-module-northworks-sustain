@@ -90,10 +90,15 @@ export function argsForAction(
 			return [oneOf(LIVE_VIEWS, opts.view, 'workspace')]
 		case 'view_step': {
 			const step = Math.trunc(asNumber(opts.step ?? def.options?.step, 1))
-			const current = LIVE_VIEWS.indexOf(state.view.view as (typeof LIVE_VIEWS)[number])
+			// No setlist → only Workspace + Players (sustain `availableLiveViews`).
+			// With a setlist, walk the full picker order; org feature flags are not
+			// on the wire, so performance/monitor may still be clamped by sustain.
+			const views: readonly (typeof LIVE_VIEWS)[number][] =
+				state.setlist.id == null ? ['workspace', 'session'] : LIVE_VIEWS
+			const current = views.indexOf(state.view.view as (typeof LIVE_VIEWS)[number])
 			const from = current < 0 ? 0 : current
-			const next = (((from + step) % LIVE_VIEWS.length) + LIVE_VIEWS.length) % LIVE_VIEWS.length
-			return [LIVE_VIEWS[next]]
+			const next = (((from + step) % views.length) + views.length) % views.length
+			return [views[next]]
 		}
 		case 'jump_timing':
 			return [oneOf(JUMP_TIMINGS, opts.timing ?? def.options?.timing, 'section')]

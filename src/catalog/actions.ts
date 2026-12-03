@@ -459,7 +459,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
 	{
 		id: 'view_next',
 		name: 'UI: Next view',
-		description: 'Switch to the next Live view (workspace → players → click → pad → performance → monitor).',
+		description: 'Switch to the next Live view (workspace → performance → players → monitor → pad → click).',
 		oscAddress: '/sustain/view',
 		group: 'view',
 		rotate: 'right',
