@@ -122,7 +122,10 @@ function localBoolean(state: SustainState, id: string, runtime: FeedbackRuntime)
 				state.transport.playingRow !== state.transport.focused
 			)
 		case 'section_current_active':
-			return state.sections.current > 0
+			// No-track / no-sections songs leave current at 0 (sustain stops
+			// track transport). Also require a non-empty Live label so we never
+			// promote empty section chrome into the large dial value slots.
+			return state.sections.current > 0 && Boolean(state.sections.currentLabel?.trim())
 		case 'section_cursor_differs':
 			return state.sections.cursor > 0 && state.sections.cursor !== state.sections.current
 		case 'section_cursor_active':

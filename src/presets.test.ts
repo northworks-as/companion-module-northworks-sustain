@@ -136,9 +136,12 @@ describe('buildPresets', () => {
 				(o) => o.elementId === 'right_caption' && o.override === '$(northworks-sustain:song_title)',
 			),
 		).toBe(true)
-		// Playing + no current section (no tracks): keep playing song large left, focused song large right.
+		// Playing + no labelled current section (no tracks / empty chrome): both titles stay large.
 		const playingNoSection = andPlaying(false)
 		expect(playingNoSection).toBeTruthy()
+		expect(
+			playingNoSection?.styleOverrides.some((o) => o.elementId === 'left_caption' && o.override === 'PLAYING'),
+		).toBe(true)
 		expect(
 			playingNoSection?.styleOverrides.some(
 				(o) => o.elementId === 'left_value' && o.override === '$(northworks-sustain:playing_title)',
@@ -149,6 +152,8 @@ describe('buildPresets', () => {
 				(o) => o.elementId === 'right_value' && o.override === '$(northworks-sustain:song_title)',
 			),
 		).toBe(true)
+		// Section layout and no-section layout are mutually gated on section_current_active.
+		expect(playingWithSection).not.toBe(playingNoSection)
 		expect(
 			layered('rotary_browse_2col').feedbacks.some(
 				(f) =>
