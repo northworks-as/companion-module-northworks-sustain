@@ -20,7 +20,17 @@ describe('variables', () => {
 				song: { bpm: 82, key: 'C', sig: '4/4' },
 				jump: { waitingTiming: 'section', alt: 'beat', countdownLabel: '2 bars', countdownBars: 2 },
 				pad: { sounding: 'F', pending: 'A', pendingDiffers: true },
-				sections: { current: 2, cursor: 3, cued: 5, currentName: 'verse', cursorName: 'chorus', cuedName: 'bridge' },
+				sections: {
+					current: 2,
+					cursor: 3,
+					cued: 5,
+					currentName: 'verse',
+					cursorName: 'chorus',
+					cuedName: 'bridge',
+					currentLabel: 'Verse 3',
+					cursorLabel: 'Chorus',
+					cuedLabel: 'Bridge',
+				},
 				view: { view: 'session' },
 			}),
 		)
@@ -31,9 +41,10 @@ describe('variables', () => {
 		expect(values.jump_countdown).toBe('2 bars')
 		expect(values.jump_countdown_bars).toBe('2')
 		expect(values.pad_pair).toBe('F → A')
-		expect(values.section_current_label).toBe('2 · verse')
-		expect(values.section_cursor_label).toBe('3 · chorus')
-		expect(values.section_cued_label).toBe('5 · bridge')
+		expect(values.section_current_name).toBe('verse')
+		expect(values.section_current_label).toBe('Verse 3')
+		expect(values.section_cursor_label).toBe('Chorus')
+		expect(values.section_cued_label).toBe('Bridge')
 		expect(values.view_label).toBe('Players')
 	})
 

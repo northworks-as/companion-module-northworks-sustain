@@ -1130,8 +1130,8 @@
 		{
 			"id": "section_current_label",
 			"name": "Current section",
-			"description": "Playing section as “index · type”, e.g. “2 · verse”.",
-			"sample": "2 · verse",
+			"description": "Playing section display label from sustain (e.g. “Verse 3”, “Chorus”).",
+			"sample": "Verse 3",
 			"group": "tracks"
 		},
 		{
@@ -1151,8 +1151,8 @@
 		{
 			"id": "section_cursor_label",
 			"name": "Section cursor",
-			"description": "Section cursor as “index · type”, e.g. “3 · chorus”.",
-			"sample": "3 · chorus",
+			"description": "Section cursor display label from sustain (e.g. “Chorus”, “Intro 1”).",
+			"sample": "Chorus",
 			"group": "tracks"
 		},
 		{
@@ -1172,8 +1172,8 @@
 		{
 			"id": "section_cued_label",
 			"name": "Cued section",
-			"description": "Cued section as “index · type”, e.g. “5 · bridge”.",
-			"sample": "5 · bridge",
+			"description": "Cued section display label from sustain (e.g. “Bridge”, “Pre-chorus 1”).",
+			"sample": "Bridge",
 			"group": "tracks"
 		},
 		{
@@ -2573,7 +2573,7 @@
 				"loop"
 			],
 			"group": "tracks",
-			"description": "Turn = walk the section cursor, press = commit. Shows index · type for cursor and playing section; amber while they differ."
+			"description": "Turn = walk the section cursor, press = commit. Shows Live section labels (e.g. Verse 3) for cursor and playing section; amber while they differ."
 		},
 		{
 			"id": "rotary_song",
@@ -2997,7 +2997,7 @@
 			"actionIds": [],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Playing section as index · type (e.g. “2 · verse”)."
+			"description": "Playing section as Live label (e.g. “Verse 3”)."
 		},
 		{
 			"id": "fb_section_current_index",
@@ -3027,7 +3027,7 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Cued section as index · type; lit while one is cued."
+			"description": "Cued section as Live label; lit while one is cued."
 		},
 		{
 			"id": "fb_section_cursor",
@@ -3041,7 +3041,7 @@
 			"actionIds": [],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Section cursor as index · type; amber while it differs from the playing section."
+			"description": "Section cursor as Live label; amber while it differs from the playing section."
 		},
 		{
 			"id": "fb_section_loop",
@@ -3057,7 +3057,7 @@
 				"loop"
 			],
 			"group": "tracks",
-			"description": "Section loop on/off; shows the playing section as index · type."
+			"description": "Section loop on/off; shows the playing section as Live label."
 		},
 		{
 			"id": "fb_jump_waiting",
@@ -3706,7 +3706,7 @@
 			],
 			"feedbackIds": [],
 			"group": "tracks",
-			"description": "Shows the section cursor as index · type; press commits it. Amber while it differs."
+			"description": "Shows the section cursor as Live label; press commits it. Amber while it differs."
 		},
 		{
 			"id": "fbx_section_current_cue",
@@ -3724,7 +3724,7 @@
 				"section_cued"
 			],
 			"group": "tracks",
-			"description": "Shows the playing section as index · type; press cues it again by index."
+			"description": "Shows the playing section as Live label; press cues it again by index."
 		},
 		{
 			"id": "fbx_focused_song_start",
@@ -3794,7 +3794,7 @@
 				"loop"
 			],
 			"group": "transport",
-			"description": "Shows the playing section as index · type; press toggles loop."
+			"description": "Shows the playing section as Live label; press toggles loop."
 		},
 		{
 			"id": "fbx_queue",
@@ -3812,7 +3812,7 @@
 				"jump_waiting"
 			],
 			"group": "transport",
-			"description": "Shows the cued section as index · type and countdown; press queues the jump."
+			"description": "Shows the cued section as Live label and countdown; press queues the jump."
 		},
 		{
 			"id": "fbx_jump_alt",
