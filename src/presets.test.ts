@@ -90,15 +90,50 @@ describe('buildPresets', () => {
 				(f) => f.feedbackId === 'jump_waiting' && f.styleOverrides.some((o) => o.override === YELLOW),
 			),
 		).toBe(true)
-		// No purple/green “playing active” or cue-column yellow on the 1-col dial.
-		expect(layered('rotary_browse').feedbacks.some((f) => f.feedbackId === 'playing')).toBe(false)
+		// Idle hides the ▶ playing sub; no cue-column yellow on the 1-col dial.
+		expect(
+			layered('rotary_browse').feedbacks.some(
+				(f) =>
+					f.feedbackId === 'playing' &&
+					f.isInverted &&
+					f.styleOverrides.some((o) => o.elementId === 'sub' && o.elementProperty === 'opacity' && o.override === 0),
+			),
+		).toBe(true)
 		expect(layered('rotary_browse').feedbacks.some((f) => f.feedbackId === 'section_cursor_is_cued')).toBe(false)
 
-		// Browse dial (2 col): left = current (always red), right = focused.
-		expect(textOf('rotary_browse_2col', 'left_value')).toBe('$(northworks-sustain:section_current_label)')
+		// Browse dial (2 col): idle default = focused song | section (neutral, not red).
+		expect(textOf('rotary_browse_2col', 'left_caption')).toBe('SONG $(northworks-sustain:song_index)')
+		expect(textOf('rotary_browse_2col', 'left_value')).toBe('$(northworks-sustain:song_title)')
+		expect(textOf('rotary_browse_2col', 'right_caption')).toBe('SECTION')
 		expect(textOf('rotary_browse_2col', 'right_value')).toBe('$(northworks-sustain:section_cursor_label)')
-		expect(borderOf('rotary_browse_2col', 'frame_left')).toBe(REC)
+		expect(borderOf('rotary_browse_2col', 'frame_left')).not.toBe(REC)
 		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_right')).toBe(true)
+		// Playing restores red-left current / focus-right layout.
+		const playingLayout = layered('rotary_browse_2col').feedbacks.find(
+			(f) =>
+				f.feedbackId === 'playing' &&
+				!f.isInverted &&
+				f.styleOverrides.some((o) => o.elementId === 'frame_left' && o.override === REC),
+		)
+		expect(playingLayout).toBeTruthy()
+		expect(
+			playingLayout?.styleOverrides.some(
+				(o) => o.elementId === 'left_value' && o.override === '$(northworks-sustain:section_current_label)',
+			),
+		).toBe(true)
+		expect(
+			playingLayout?.styleOverrides.some(
+				(o) => o.elementId === 'right_caption' && o.override === '$(northworks-sustain:song_title)',
+			),
+		).toBe(true)
+		expect(
+			layered('rotary_browse_2col').feedbacks.some(
+				(f) =>
+					f.feedbackId === 'playing' &&
+					f.isInverted &&
+					f.styleOverrides.some((o) => o.elementId === 'right_sub' && o.override === 0),
+			),
+		).toBe(true)
 		// Left cue: yellow label only — never yellow the left frame via section_cued.
 		const leftCued = layered('rotary_browse_2col').feedbacks.filter((f) => f.feedbackId === 'section_cued')
 		expect(leftCued.length).toBeGreaterThan(0)

@@ -14,6 +14,8 @@ import { BUS_MUTE, MUTE_TOGGLE, ROLE_LOCALS, ROLE_OPTION, ROLE_TEMPLATE } from '
  *
  * Browse chrome matches sustain Live: playing/current = --rec (red), focused =
  * white, yellow only while a jump waits. Cue stays a small yellow label.
+ * Idle 2-col shows focused song | section large (not red); playing restores
+ * red-left current / focus-right.
  */
 const base = { category: 'rotary' } as const
 
@@ -87,7 +89,7 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		id: 'rotary_browse',
 		name: 'Dial: Song + section (1 col)',
 		description:
-			'Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: big section name with song above, or big song name when the cursor is on a song. Red when focus is the playing section/song, white when focused elsewhere, yellow only while a jump waits.',
+			'Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: big section name with song above, or big song name when the cursor is on a song. While idle the ▶ playing sub is hidden. Red when focus is the playing section/song, white when focused elsewhere, yellow only while a jump waits.',
 		group: 'tracks',
 		section: 'browse',
 		look: {
@@ -108,22 +110,19 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		id: 'rotary_browse_2col',
 		name: 'Dial: Song + section (2 col)',
 		description:
-			'Turn = walk song/section focus, press = commit. Two columns: LEFT = playing song · current section (always red; small yellow cue label when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits).',
+			'Turn = walk song/section focus, press = commit. Idle: LEFT = focused song, RIGHT = section cursor (large, neutral — not red). Playing: LEFT = playing song · current section (red; small yellow cue when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits).',
 		group: 'tracks',
 		section: 'browse',
 		look: {
 			kind: 'split',
 			hue: 'neutral',
-			leftHue: 'danger',
-			leftStrong: true,
-			rightHue: 'neutral',
 			left: {
-				caption: v('playing_title'),
-				value: v('section_current_label'),
+				caption: `SONG ${v('song_index')}`,
+				value: v('song_title'),
 				sub: v('section_cued_label'),
 			},
 			right: {
-				caption: v('song_title'),
+				caption: 'SECTION',
 				value: v('section_cursor_label'),
 				sub: 'FOCUS',
 			},
