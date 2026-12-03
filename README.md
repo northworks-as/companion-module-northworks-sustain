@@ -2,6 +2,8 @@
 
 Bitfocus Companion module for [sustain](https://sustainapp.music) (Northworks).
 
+Requires **Companion 5.1+** (layered presets, gauges, rotary/LCD).
+
 Talks to the desktop app over **OSC remote control** — TCP + SLIP, PIN auth,
 status subscribe. Contract: sustain’s `docs/osc-api.md` (apiVersion 1).
 
