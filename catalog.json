@@ -2574,13 +2574,13 @@
 				"jump_waiting"
 			],
 			"group": "tracks",
-			"description": "Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: big section name with song above, or big song name when the cursor is on a song. Red when focus is the playing section/song, white when focused elsewhere, yellow only while a jump waits."
+			"description": "Turn = walk song/section focus (sustain section focus next/prev), press = commit. One-column LCD: big section name with song above, or big song name when the cursor is on a song. While idle the ▶ playing sub is hidden. Red when focus is the playing section/song, white when focused elsewhere, yellow only while a jump waits."
 		},
 		{
 			"id": "rotary_browse_2col",
 			"name": "Dial: Song + section (2 col)",
 			"style": {
-				"text": "$(northworks-sustain:playing_title)\\n$(northworks-sustain:section_current_label)\\n$(northworks-sustain:section_cued_label)\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cursor_label)\\nFOCUS",
+				"text": "SONG $(northworks-sustain:song_index)\\n$(northworks-sustain:song_title)\\n$(northworks-sustain:section_cued_label)\\nSECTION\\n$(northworks-sustain:section_cursor_label)\\nFOCUS",
 				"size": "14",
 				"color": 16053492,
 				"bgcolor": 1644825
@@ -2596,7 +2596,7 @@
 				"jump_waiting"
 			],
 			"group": "tracks",
-			"description": "Turn = walk song/section focus, press = commit. Two columns: LEFT = playing song · current section (always red; small yellow cue label when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits)."
+			"description": "Turn = walk song/section focus, press = commit. Idle: LEFT = focused song, RIGHT = section cursor (large, neutral — not red). Playing: LEFT = playing song · current section (red; small yellow cue when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits)."
 		},
 		{
 			"id": "rotary_song",

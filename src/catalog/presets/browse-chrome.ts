@@ -95,6 +95,13 @@ export const browse1colLayout: PresetFeedbackRef = {
 	],
 }
 
+/** Hide the ▶ playing · current sub on 1-col while idle so song/section stay large. */
+export const browse1colIdleHidePlayingSub: PresetFeedbackRef = {
+	feedbackId: 'playing',
+	invert: true,
+	overrides: [{ element: 'sub', property: 'opacity', value: 0 }],
+}
+
 /** 1-col browse dial borders + song/section layout swap. */
 export const browse1colChrome: PresetFeedbackRef[] = [
 	focusOnPlayingSection('frame'),
@@ -102,6 +109,7 @@ export const browse1colChrome: PresetFeedbackRef[] = [
 	focusOnOtherSection('frame'),
 	focusOnOtherSong('frame'),
 	browse1colLayout,
+	browse1colIdleHidePlayingSub,
 	jumpWaiting('frame'),
 ]
 
@@ -121,9 +129,35 @@ export const leftCueLabelOnly: PresetFeedbackRef[] = [
 	},
 ]
 
-/** 2-col browse: left stays red; right white / red by focus; yellow only on right while jump waits. */
+/**
+ * Idle 2-col default is focused song | section (large, neutral). While playing,
+ * restore current-left (red) / focus-right and show the FOCUS sub label.
+ */
+export const browse2colPlayingLayout: PresetFeedbackRef = {
+	feedbackId: 'playing',
+	overrides: [
+		...redBorder('frame_left'),
+		{ element: 'left_caption', property: 'text', value: v('playing_title') },
+		{ element: 'left_value', property: 'text', value: v('section_current_label') },
+		{ element: 'right_caption', property: 'text', value: v('song_title') },
+		{ element: 'right_value', property: 'text', value: v('section_cursor_label') },
+		{ element: 'right_sub', property: 'text', value: 'FOCUS' },
+		{ element: 'right_sub', property: 'opacity', value: 100 },
+	],
+}
+
+/** Hide the playing-only FOCUS sub while idle so the section value stays large. */
+export const browse2colIdleHideFocusSub: PresetFeedbackRef = {
+	feedbackId: 'playing',
+	invert: true,
+	overrides: [{ element: 'right_sub', property: 'opacity', value: 0 }],
+}
+
+/** 2-col browse: idle = song|section large (neutral); playing = red current | focus. */
 export const browse2colChrome: PresetFeedbackRef[] = [
 	...leftCueLabelOnly,
+	browse2colPlayingLayout,
+	browse2colIdleHideFocusSub,
 	focusOnPlayingSection('frame_right'),
 	focusOnPlayingSong('frame_right'),
 	focusOnOtherSection('frame_right'),
