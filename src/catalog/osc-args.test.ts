@@ -100,9 +100,21 @@ describe('argsForAction', () => {
 		expect(20 * Math.log10(gain)).toBeCloseTo(1, 5)
 	})
 
-	it('view steps cycle from the current view', () => {
+	it('view steps cycle picker order when a setlist is open', () => {
+		const open = withState({ setlist: { id: 's1' }, view: { view: 'workspace' } })
+		expect(argsForAction(action('view_next'), {}, open)).toEqual(['performance'])
+		expect(argsForAction(action('view_prev'), {}, open)).toEqual(['click'])
+		expect(
+			argsForAction(action('view_next'), {}, withState({ setlist: { id: 's1' }, view: { view: 'performance' } })),
+		).toEqual(['session'])
+		expect(
+			argsForAction(action('view_next'), {}, withState({ setlist: { id: 's1' }, view: { view: 'click' } })),
+		).toEqual(['workspace'])
+	})
+
+	it('view steps only Workspace ↔ Players with no setlist', () => {
 		expect(argsForAction(action('view_next'), {}, withState({ view: { view: 'workspace' } }))).toEqual(['session'])
-		expect(argsForAction(action('view_prev'), {}, withState({ view: { view: 'workspace' } }))).toEqual(['monitor'])
-		expect(argsForAction(action('view_next'), {}, withState({ view: { view: 'monitor' } }))).toEqual(['workspace'])
+		expect(argsForAction(action('view_next'), {}, withState({ view: { view: 'session' } }))).toEqual(['workspace'])
+		expect(argsForAction(action('view_prev'), {}, withState({ view: { view: 'workspace' } }))).toEqual(['session'])
 	})
 })

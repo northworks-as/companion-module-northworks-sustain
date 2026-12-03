@@ -585,7 +585,7 @@
 		{
 			"id": "view_next",
 			"name": "UI: Next view",
-			"description": "Switch to the next Live view (workspace → players → click → pad → performance → monitor).",
+			"description": "Switch to the next Live view (workspace → performance → players → monitor → pad → click).",
 			"oscAddress": "/sustain/view",
 			"group": "view",
 			"rotate": "right",
@@ -2425,6 +2425,24 @@
 			"description": "Show the Workspace view in Live. Lit while it shows."
 		},
 		{
+			"id": "view_performance",
+			"name": "View: Performance",
+			"style": {
+				"text": "Performance",
+				"size": "14",
+				"color": 16053492,
+				"bgcolor": 1644825
+			},
+			"actionIds": [
+				"view_switch"
+			],
+			"feedbackIds": [
+				"view_active"
+			],
+			"group": "view",
+			"description": "Show the Performance view in Live. Lit while it shows."
+		},
+		{
 			"id": "view_session",
 			"name": "View: Players",
 			"style": {
@@ -2443,10 +2461,10 @@
 			"description": "Show the Players view in Live. Lit while it shows."
 		},
 		{
-			"id": "view_click",
-			"name": "View: Click",
+			"id": "view_monitor",
+			"name": "View: Monitor",
 			"style": {
-				"text": "Click",
+				"text": "Monitor",
 				"size": "14",
 				"color": 16053492,
 				"bgcolor": 1644825
@@ -2458,7 +2476,7 @@
 				"view_active"
 			],
 			"group": "view",
-			"description": "Show the Click view in Live. Lit while it shows."
+			"description": "Show the Monitor view in Live. Lit while it shows."
 		},
 		{
 			"id": "view_pad",
@@ -2479,10 +2497,10 @@
 			"description": "Show the Pad view in Live. Lit while it shows."
 		},
 		{
-			"id": "view_performance",
-			"name": "View: Performance",
+			"id": "view_click",
+			"name": "View: Click",
 			"style": {
-				"text": "Performance",
+				"text": "Click",
 				"size": "14",
 				"color": 16053492,
 				"bgcolor": 1644825
@@ -2494,25 +2512,7 @@
 				"view_active"
 			],
 			"group": "view",
-			"description": "Show the Performance view in Live. Lit while it shows."
-		},
-		{
-			"id": "view_monitor",
-			"name": "View: Monitor",
-			"style": {
-				"text": "Monitor",
-				"size": "14",
-				"color": 16053492,
-				"bgcolor": 1644825
-			},
-			"actionIds": [
-				"view_switch"
-			],
-			"feedbackIds": [
-				"view_active"
-			],
-			"group": "view",
-			"description": "Show the Monitor view in Live. Lit while it shows."
+			"description": "Show the Click view in Live. Lit while it shows."
 		},
 		{
 			"id": "rotary_pad",

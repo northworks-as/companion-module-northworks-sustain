@@ -30,18 +30,23 @@ export const EQ_PARAM_LABELS: Record<EqParam, string> = {
 	eqHfGain: 'HF Gain',
 }
 
-/** Order matches sustain's view picker; `/sustain/view` accepts each. */
-export const LIVE_VIEWS = ['workspace', 'session', 'click', 'pad', 'performance', 'monitor'] as const
+/**
+ * Shift+Tab / ViewPicker cycle order (sustain `LIVE_VIEW_IDS`).
+ * Membership matches `CONTROL_LIVE_VIEWS` / `/sustain/view`; order is UI-only.
+ * Feature-flagged views (`performance`, `monitor`) may be clamped client-side
+ * when their org gates are off — status then echoes the resolved view.
+ */
+export const LIVE_VIEWS = ['workspace', 'performance', 'session', 'monitor', 'pad', 'click'] as const
 export type LiveView = (typeof LIVE_VIEWS)[number]
 
 /** sustain ViewPicker labels (`session` reads “Players” in the app). */
 export const LIVE_VIEW_LABELS: Record<LiveView, string> = {
 	workspace: 'Workspace',
-	session: 'Players',
-	click: 'Click',
-	pad: 'Pad',
 	performance: 'Performance',
+	session: 'Players',
 	monitor: 'Monitor',
+	pad: 'Pad',
+	click: 'Click',
 }
 
 /** Cueable section types (count-in excluded) — sustain CONTROL_CUEABLE_SECTION_TYPES. */

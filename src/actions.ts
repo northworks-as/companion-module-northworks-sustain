@@ -19,6 +19,7 @@ import type { ActionDef } from './catalog/types.js'
 import { roleLabel } from './format.js'
 import type ModuleInstance from './main.js'
 import type { SustainState } from './state.js'
+import { ApplyVariables } from './variables.js'
 
 export type ActionsSchema = {
 	[K in (typeof ACTION_DEFS)[number]['id']]: { options: CompanionOptionValues }
@@ -199,6 +200,12 @@ export function UpdateActions(self: ModuleInstance): void {
 				const opts = { ...defaultOptions(def), ...event.options }
 				const args = argsForAction(def, opts, withPending(self.state, self.pending))
 				rememberSent(def, args, self.pending)
+				// Paint encoder LCD from the value we just sent (view labels, gains)
+				// before sustain echoes — otherwise fast detents skip Players /
+				// Performance on the Stream Deck+ strip.
+				if (self.pending.size > 0) {
+					ApplyVariables(self, withPending(self.state, self.pending))
+				}
 				await self.client?.send(def.oscAddress, args)
 			},
 		}

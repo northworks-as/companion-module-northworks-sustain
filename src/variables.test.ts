@@ -46,6 +46,7 @@ describe('variables', () => {
 		expect(values.section_cursor_label).toBe('Chorus')
 		expect(values.section_cued_label).toBe('Bridge')
 		expect(values.view_label).toBe('Players')
+		expect(variableValues(withState({ view: { view: 'performance' } })).view_label).toBe('Performance')
 	})
 
 	it('formats gains and meters in dB', () => {
