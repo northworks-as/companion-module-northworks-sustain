@@ -57,7 +57,7 @@ describe('buildPresets', () => {
 		// Tempo nudge updates click.bpm, not song.bpm — same live var as tap / fb_click_bpm.
 		expect(textOf('rotary_tempo', 'value')).toBe('$(northworks-sustain:click_bpm)')
 		expect(textOf('tap', 'value')).toBe('$(northworks-sustain:click_bpm)')
-		// Section dial shows index · type for cursor and playing section.
+		// Section dial shows Live labels (sustain *Label) for cursor and playing section.
 		expect(textOf('rotary_section', 'value')).toBe('$(northworks-sustain:section_cursor_label)')
 		expect(textOf('rotary_section', 'sub')).toBe('now $(northworks-sustain:section_current_label)')
 		// Pad dial: ▶ sounding + PLAYING caption while running.

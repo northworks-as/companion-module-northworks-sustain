@@ -146,7 +146,7 @@ const sectionPresets: PresetDef[] = [
 	show({
 		id: 'fb_section_current',
 		name: 'Current section',
-		description: 'Playing section as index · type (e.g. “2 · verse”).',
+		description: 'Playing section as Live label (e.g. “Verse 3”).',
 		group: 'tracks',
 		section: 'sections',
 		hue: 'tracks',
@@ -167,7 +167,7 @@ const sectionPresets: PresetDef[] = [
 	show({
 		id: 'fb_section_cued',
 		name: 'Cued section',
-		description: 'Cued section as index · type; lit while one is cued.',
+		description: 'Cued section as Live label; lit while one is cued.',
 		group: 'tracks',
 		section: 'sections',
 		hue: 'tracks',
@@ -178,7 +178,7 @@ const sectionPresets: PresetDef[] = [
 	show({
 		id: 'fb_section_cursor',
 		name: 'Section cursor',
-		description: 'Section cursor as index · type; amber while it differs from the playing section.',
+		description: 'Section cursor as Live label; amber while it differs from the playing section.',
 		group: 'tracks',
 		section: 'sections',
 		hue: 'tracks',
@@ -189,7 +189,7 @@ const sectionPresets: PresetDef[] = [
 	show({
 		id: 'fb_section_loop',
 		name: 'Loop state',
-		description: 'Section loop on/off; shows the playing section as index · type.',
+		description: 'Section loop on/off; shows the playing section as Live label.',
 		group: 'tracks',
 		section: 'sections',
 		hue: 'tracks',

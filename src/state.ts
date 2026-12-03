@@ -48,6 +48,10 @@ export type SustainState = {
 		currentName: string | null
 		cuedName: string | null
 		cursorName: string | null
+		/** Live display label (`Verse 3`) — sustain `sections.*Label`. */
+		currentLabel: string | null
+		cuedLabel: string | null
+		cursorLabel: string | null
 	}
 	pad: {
 		sounding: string | null
@@ -99,6 +103,9 @@ export const EMPTY_STATE: SustainState = {
 		currentName: null,
 		cuedName: null,
 		cursorName: null,
+		currentLabel: null,
+		cuedLabel: null,
+		cursorLabel: null,
 	},
 	pad: { sounding: null, pending: null, running: false, pendingDiffers: false },
 	click: { running: false, bpm: null, accents: true },

@@ -80,7 +80,7 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		id: 'rotary_section',
 		name: 'Dial: Section',
 		description:
-			'Turn = walk the section cursor, press = commit. Shows index · type for cursor and playing section; amber while they differ.',
+			'Turn = walk the section cursor, press = commit. Shows Live section labels (e.g. Verse 3) for cursor and playing section; amber while they differ.',
 		group: 'tracks',
 		section: 'browse',
 		look: {
