@@ -108,22 +108,45 @@ describe('buildPresets', () => {
 		expect(textOf('rotary_browse_2col', 'right_value')).toBe('$(northworks-sustain:section_cursor_label)')
 		expect(borderOf('rotary_browse_2col', 'frame_left')).not.toBe(REC)
 		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_right')).toBe(true)
-		// Playing restores red-left current / focus-right layout.
-		const playingLayout = layered('rotary_browse_2col').feedbacks.find(
-			(f) =>
-				f.feedbackId === 'playing' &&
-				!f.isInverted &&
-				f.styleOverrides.some((o) => o.elementId === 'frame_left' && o.override === REC),
-		)
-		expect(playingLayout).toBeTruthy()
+		// Playing + current section: red-left current / focus-right (section chrome).
+		type LogicFb = {
+			feedbackId: string
+			children?: { default?: { feedbackId: string; isInverted?: boolean }[] }
+			styleOverrides: { elementId: string; override: unknown }[]
+		}
+		const andPlaying = (sectionActive: boolean) =>
+			(layered('rotary_browse_2col').feedbacks as LogicFb[]).find((f) => {
+				if (f.feedbackId !== 'internal:logicOperator') return false
+				const kids = f.children?.default ?? []
+				const playing = kids.some((c) => c.feedbackId === 'playing' && !c.isInverted)
+				const section = kids.some(
+					(c) => c.feedbackId === 'section_current_active' && Boolean(c.isInverted) === !sectionActive,
+				)
+				return playing && section && f.styleOverrides.some((o) => o.elementId === 'frame_left' && o.override === REC)
+			})
+		const playingWithSection = andPlaying(true)
+		expect(playingWithSection).toBeTruthy()
 		expect(
-			playingLayout?.styleOverrides.some(
+			playingWithSection?.styleOverrides.some(
 				(o) => o.elementId === 'left_value' && o.override === '$(northworks-sustain:section_current_label)',
 			),
 		).toBe(true)
 		expect(
-			playingLayout?.styleOverrides.some(
+			playingWithSection?.styleOverrides.some(
 				(o) => o.elementId === 'right_caption' && o.override === '$(northworks-sustain:song_title)',
+			),
+		).toBe(true)
+		// Playing + no current section (no tracks): keep playing song large left, focused song large right.
+		const playingNoSection = andPlaying(false)
+		expect(playingNoSection).toBeTruthy()
+		expect(
+			playingNoSection?.styleOverrides.some(
+				(o) => o.elementId === 'left_value' && o.override === '$(northworks-sustain:playing_title)',
+			),
+		).toBe(true)
+		expect(
+			playingNoSection?.styleOverrides.some(
+				(o) => o.elementId === 'right_value' && o.override === '$(northworks-sustain:song_title)',
 			),
 		).toBe(true)
 		expect(

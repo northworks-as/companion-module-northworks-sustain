@@ -78,6 +78,16 @@ export const FEEDBACK_DEFS: readonly FeedbackDef[] = [
 		defaultStyle: solid('tracks'),
 	},
 	{
+		id: 'section_current_active',
+		name: 'Section current active',
+		description: 'True when a current section is set (playing song has sections/tracks).',
+		topicField: 'sections.current',
+		group: 'tracks',
+		defaultStyle: solid('neutral'),
+		match: 'local',
+		local: true,
+	},
+	{
 		id: 'section_cursor_differs',
 		name: 'Section cursor differs',
 		description: 'True when the section browse cursor differs from current.',

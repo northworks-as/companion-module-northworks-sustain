@@ -130,17 +130,38 @@ export const leftCueLabelOnly: PresetFeedbackRef[] = [
 ]
 
 /**
- * Idle 2-col default is focused song | section (large, neutral). While playing,
- * restore current-left (red) / focus-right and show the FOCUS sub label.
+ * Idle 2-col default is focused song | section (large, neutral). While playing
+ * with a current section (song has tracks), restore current-left (red) /
+ * focus-right and show the FOCUS sub label.
  */
 export const browse2colPlayingLayout: PresetFeedbackRef = {
 	feedbackId: 'playing',
+	and: [{ feedbackId: 'section_current_active' }],
 	overrides: [
 		...redBorder('frame_left'),
 		{ element: 'left_caption', property: 'text', value: v('playing_title') },
 		{ element: 'left_value', property: 'text', value: v('section_current_label') },
 		{ element: 'right_caption', property: 'text', value: v('song_title') },
 		{ element: 'right_value', property: 'text', value: v('section_cursor_label') },
+		{ element: 'right_sub', property: 'text', value: 'FOCUS' },
+		{ element: 'right_sub', property: 'opacity', value: 100 },
+	],
+}
+
+/**
+ * Playing with no current section (song has no tracks): keep the playing song
+ * large on the left and the focused song large on the right — do not shrink
+ * the title into the caption just because the idle→playing layout swap ran.
+ */
+export const browse2colPlayingNoSectionLayout: PresetFeedbackRef = {
+	feedbackId: 'playing',
+	and: [{ feedbackId: 'section_current_active', invert: true }],
+	overrides: [
+		...redBorder('frame_left'),
+		{ element: 'left_caption', property: 'text', value: 'PLAYING' },
+		{ element: 'left_value', property: 'text', value: v('playing_title') },
+		{ element: 'right_caption', property: 'text', value: `SONG ${v('song_index')}` },
+		{ element: 'right_value', property: 'text', value: v('song_title') },
 		{ element: 'right_sub', property: 'text', value: 'FOCUS' },
 		{ element: 'right_sub', property: 'opacity', value: 100 },
 	],
@@ -157,6 +178,7 @@ export const browse2colIdleHideFocusSub: PresetFeedbackRef = {
 export const browse2colChrome: PresetFeedbackRef[] = [
 	...leftCueLabelOnly,
 	browse2colPlayingLayout,
+	browse2colPlayingNoSectionLayout,
 	browse2colIdleHideFocusSub,
 	focusOnPlayingSection('frame_right'),
 	focusOnPlayingSong('frame_right'),

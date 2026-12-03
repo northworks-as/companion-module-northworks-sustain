@@ -46,6 +46,7 @@ describe('buildCatalog', () => {
 		expect(CATALOG_FEEDBACK_DEFS.some((f) => f.local)).toBe(false)
 		const cat = buildCatalog('0.0.0')
 		for (const id of [
+			'section_current_active',
 			'section_cursor_differs',
 			'section_cursor_active',
 			'section_cursor_is_cued',
