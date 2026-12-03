@@ -131,8 +131,8 @@ export const leftCueLabelOnly: PresetFeedbackRef[] = [
 
 /**
  * Idle 2-col default is focused song | section (large, neutral). While playing
- * with a current section (song has tracks), restore current-left (red) /
- * focus-right and show the FOCUS sub label.
+ * with a labelled current section (song has tracks/sections), restore
+ * current-left (red) / focus-right and show the FOCUS sub label.
  */
 export const browse2colPlayingLayout: PresetFeedbackRef = {
 	feedbackId: 'playing',
@@ -149,9 +149,9 @@ export const browse2colPlayingLayout: PresetFeedbackRef = {
 }
 
 /**
- * Playing with no current section (song has no tracks): keep the playing song
- * large on the left and the focused song large on the right — do not shrink
- * the title into the caption just because the idle→playing layout swap ran.
+ * Playing with no labelled current section (no tracks / empty section chrome):
+ * keep both song titles large — same visual weight as idle — instead of
+ * shrinking them into captions above empty value slots.
  */
 export const browse2colPlayingNoSectionLayout: PresetFeedbackRef = {
 	feedbackId: 'playing',

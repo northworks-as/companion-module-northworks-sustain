@@ -59,8 +59,21 @@ describe('feedbackValue', () => {
 		expect(feedbackValue(state, def('section_cursor_differs'))).toBe(true)
 		expect(feedbackValue(withState({ sections: { current: 1, cursor: 1 } }), def('section_cursor_differs'))).toBe(false)
 		expect(feedbackValue(withState({ sections: { current: 1, cursor: 0 } }), def('section_cursor_differs'))).toBe(false)
-		expect(feedbackValue(withState({ sections: { current: 2 } }), def('section_current_active'))).toBe(true)
+		expect(
+			feedbackValue(withState({ sections: { current: 2, currentLabel: 'Verse 2' } }), def('section_current_active')),
+		).toBe(true)
+		// No-track songs: sustain stops track transport → current stays 0.
 		expect(feedbackValue(withState({ sections: { current: 0 } }), def('section_current_active'))).toBe(false)
+		// Index without a Live label must not unlock section chrome (empty large slots).
+		expect(
+			feedbackValue(withState({ sections: { current: 1, currentLabel: '' } }), def('section_current_active')),
+		).toBe(false)
+		expect(
+			feedbackValue(withState({ sections: { current: 1, currentLabel: '   ' } }), def('section_current_active')),
+		).toBe(false)
+		expect(
+			feedbackValue(withState({ sections: { current: 1, currentLabel: null } }), def('section_current_active')),
+		).toBe(false)
 		expect(feedbackValue(withState({ sections: { cursor: 2 } }), def('section_cursor_active'))).toBe(true)
 		expect(feedbackValue(withState({ sections: { cursor: 0 } }), def('section_cursor_active'))).toBe(false)
 		expect(feedbackValue(withState({ sections: { cursor: 3, cued: 3 } }), def('section_cursor_is_cued'))).toBe(true)

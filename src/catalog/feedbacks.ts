@@ -80,7 +80,8 @@ export const FEEDBACK_DEFS: readonly FeedbackDef[] = [
 	{
 		id: 'section_current_active',
 		name: 'Section current active',
-		description: 'True when a current section is set (playing song has sections/tracks).',
+		description:
+			'True when a current section with a Live label is set (playing song has sections/tracks). False for no-track songs and when the label is empty.',
 		topicField: 'sections.current',
 		group: 'tracks',
 		defaultStyle: solid('neutral'),
