@@ -29,7 +29,16 @@ export function catalogStyle(look: Look): CatalogStyle {
 	const lines =
 		look.kind === 'button' || look.kind === 'meter'
 			? [look.label]
-			: [look.caption, look.value, look.sub].filter((s): s is string => Boolean(s))
+			: look.kind === 'split'
+				? [
+						look.left.caption,
+						look.left.value,
+						look.left.sub,
+						look.right.caption,
+						look.right.value,
+						look.right.sub,
+					].filter((s): s is string => Boolean(s))
+				: [look.caption, look.value, look.sub].filter((s): s is string => Boolean(s))
 	return { text: lines.join('\\n'), size: '14', color: HUES[look.hue].bright, bgcolor: FILL }
 }
 

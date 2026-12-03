@@ -128,12 +128,13 @@ export type PresetActionRef = { actionId: string; options?: PresetOptions }
  * Semantic feedback effect; the style kit maps it onto layered elements.
  * - `active`: hue wash + full-hue border (sustain `data-active`)
  * - `running`: active + swap to the alt icon/label (Play ↔ Stop)
- * - `warn`: amber border + value (pending ≠ sounding)
+ * - `warn`: amber border + value (cued / mismatch)
  * - `muted`: danger wash, sub line reads MUTED
  * - `dim`: value fades (idle)
- * - `flash`: white border (MIDI sent)
+ * - `focus`: white border (sustain walk-cursor / focused pad)
+ * - `flash`: white wash + border (MIDI sent)
  */
-export type PresetState = 'active' | 'running' | 'warn' | 'muted' | 'dim' | 'flash'
+export type PresetState = 'active' | 'running' | 'warn' | 'muted' | 'dim' | 'focus' | 'flash'
 
 export type PresetOverride = {
 	element: string
@@ -154,6 +155,9 @@ export type PresetFeedbackRef = PresetCondition & {
 /** Gauge source: a module variable or a preset local variable. Both read dBFS −60…0. */
 export type LevelSource = { variable: string } | { local: string }
 
+/** One text column inside a `split` look (Stream Deck+ two-column LCD). */
+export type SplitColumn = { caption: string; value: string; sub?: string }
+
 export type Look =
 	| {
 			kind: 'button'
@@ -168,6 +172,8 @@ export type Look =
 	| { kind: 'key'; hue: Hue; caption: string; value: string; sub?: string }
 	| { kind: 'meter'; hue: Hue; label: string; level: LevelSource; sub: string }
 	| { kind: 'display'; hue: Hue; caption: string; value: string; sub?: string; level?: LevelSource }
+	/** Two framed text columns (current | focused) for rotary LCDs. */
+	| { kind: 'split'; hue: Hue; left: SplitColumn; right: SplitColumn }
 
 export type PresetCategory =
 	'transport' | 'pad' | 'click' | 'mixer' | 'views' | 'rotary' | 'feedback_view' | 'feedback_action'

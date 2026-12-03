@@ -59,6 +59,11 @@ describe('feedbackValue', () => {
 		expect(feedbackValue(state, def('section_cursor_differs'))).toBe(true)
 		expect(feedbackValue(withState({ sections: { current: 1, cursor: 1 } }), def('section_cursor_differs'))).toBe(false)
 		expect(feedbackValue(withState({ sections: { current: 1, cursor: 0 } }), def('section_cursor_differs'))).toBe(false)
+		expect(feedbackValue(withState({ sections: { cursor: 2 } }), def('section_cursor_active'))).toBe(true)
+		expect(feedbackValue(withState({ sections: { cursor: 0 } }), def('section_cursor_active'))).toBe(false)
+		expect(feedbackValue(withState({ sections: { cursor: 3, cued: 3 } }), def('section_cursor_is_cued'))).toBe(true)
+		expect(feedbackValue(withState({ sections: { cursor: 3, cued: 2 } }), def('section_cursor_is_cued'))).toBe(false)
+		expect(feedbackValue(withState({ sections: { cursor: 0, cued: 2 } }), def('section_cursor_is_cued'))).toBe(false)
 	})
 
 	it('flags focused ≠ playing only while playing', () => {

@@ -123,6 +123,10 @@ function localBoolean(state: SustainState, id: string, runtime: FeedbackRuntime)
 			)
 		case 'section_cursor_differs':
 			return state.sections.cursor > 0 && state.sections.cursor !== state.sections.current
+		case 'section_cursor_active':
+			return state.sections.cursor > 0
+		case 'section_cursor_is_cued':
+			return state.sections.cursor > 0 && state.sections.cued > 0 && state.sections.cursor === state.sections.cued
 		case 'midi_sent_flash':
 			return runtime.now < runtime.midiFlashUntil
 		case 'api_ok':

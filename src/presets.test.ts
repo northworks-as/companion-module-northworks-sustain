@@ -57,16 +57,27 @@ describe('buildPresets', () => {
 		// Tempo nudge updates click.bpm, not song.bpm — same live var as tap / fb_click_bpm.
 		expect(textOf('rotary_tempo', 'value')).toBe('$(northworks-sustain:click_bpm)')
 		expect(textOf('tap', 'value')).toBe('$(northworks-sustain:click_bpm)')
-		// Section dial shows Live labels (sustain *Label) for cursor and playing section.
-		expect(textOf('rotary_section', 'value')).toBe('$(northworks-sustain:section_cursor_label)')
-		expect(textOf('rotary_section', 'sub')).toBe('now $(northworks-sustain:section_current_label)')
-		// Pad dial: ▶ sounding + PLAYING caption while running.
+		// Browse dial (1 col): focused section over playing song · current section.
+		expect(textOf('rotary_browse', 'value')).toBe('$(northworks-sustain:section_cursor_label)')
+		expect(textOf('rotary_browse', 'sub')).toBe(
+			'▶ $(northworks-sustain:playing_title) · $(northworks-sustain:section_current_label)',
+		)
+		// Browse dial (2 col): left = current, right = focused.
+		expect(textOf('rotary_browse_2col', 'left_value')).toBe('$(northworks-sustain:section_current_label)')
+		expect(textOf('rotary_browse_2col', 'right_value')).toBe('$(northworks-sustain:section_cursor_label)')
+		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_left')).toBe(true)
+		expect(layered('rotary_browse_2col').elements.some((e) => e.id === 'frame_right')).toBe(true)
+		// Pad dial: ▶ sounding + PLAYING caption while running; white focus when pending differs.
 		expect(textOf('rotary_pad', 'sub')).toBe('▶ $(northworks-sustain:pad_sounding)')
 		const padPlaying = layered('rotary_pad').feedbacks.find(
 			(f) => f.feedbackId === 'pad_running' && f.styleOverrides.some((o) => o.elementProperty === 'text'),
 		)
 		expect(padPlaying?.styleOverrides).toEqual(
 			expect.arrayContaining([{ elementId: 'caption', elementProperty: 'text', override: 'PLAYING' }]),
+		)
+		const padFocus = layered('rotary_pad').feedbacks.find((f) => f.feedbackId === 'pad_pending_differs')
+		expect(padFocus?.styleOverrides.some((o) => o.elementProperty === 'borderColor' && o.override === 0xffffff)).toBe(
+			true,
 		)
 	})
 
