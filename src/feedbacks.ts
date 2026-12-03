@@ -121,6 +121,8 @@ function localBoolean(state: SustainState, id: string, runtime: FeedbackRuntime)
 				state.transport.playingRow > 0 &&
 				state.transport.playingRow !== state.transport.focused
 			)
+		case 'section_current_active':
+			return state.sections.current > 0
 		case 'section_cursor_differs':
 			return state.sections.cursor > 0 && state.sections.cursor !== state.sections.current
 		case 'section_cursor_active':

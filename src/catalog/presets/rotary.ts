@@ -110,7 +110,7 @@ export const ROTARY_PRESETS: PresetDef[] = [
 		id: 'rotary_browse_2col',
 		name: 'Dial: Song + section (2 col)',
 		description:
-			'Turn = walk song/section focus, press = commit. Idle: LEFT = focused song, RIGHT = section cursor (large, neutral — not red). Playing: LEFT = playing song · current section (red; small yellow cue when cued); RIGHT = focused song · cursor (white when focus differs, red when focus is the playing section; yellow only while a jump waits).',
+			'Turn = walk song/section focus, press = commit. Idle: LEFT = focused song, RIGHT = section cursor (large, neutral — not red). Playing with sections: LEFT = playing song · current section (red; small yellow cue when cued); RIGHT = focused song · cursor. Playing with no tracks/sections: LEFT = playing song large (red); RIGHT = focused song large. White when focus differs, red when focus is the playing section; yellow only while a jump waits.',
 		group: 'tracks',
 		section: 'browse',
 		look: {
