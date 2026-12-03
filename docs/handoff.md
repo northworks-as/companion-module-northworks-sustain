@@ -58,11 +58,18 @@ unsupported. Every preset is a layered button built by the style kit in
 The catalog schema has no layered style, steps or feedback options, so
 `build.ts` projects:
 
-- `style`: flat text (caption / value / sub joined), hue-bright text, surface fill.
+- `style`: text (caption / value / sub joined), hue-bright text, surface fill,
+  plus optional preview fields for sustain Settings (`kind`, `hue`, rest
+  `png64` when the look has an icon, structured `caption` / `value` / `sub`,
+  and `gauge: true` on meters). Keep fields optional so older catalogs parse.
 - `actionIds`: press + rotate actions (deduplicated).
 - `feedbackIds`: catalog feedbacks only. Local or value feedbacks
   (`focus_play_differs`, `section_cursor_differs`, `midi_sent_flash`, `api_ok`,
   `role_level`, `role_gain`, `role_label`) are module-only.
+
+Live feedback states, `icon_alt`, and multi-icon overlays stay out of the
+catalog; sustain’s zod schema + `CompanionPresetKey` consume the preview
+fields after `pnpm companion:catalog`.
 
 ## Connection
 

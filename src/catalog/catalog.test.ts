@@ -87,6 +87,49 @@ describe('buildCatalog', () => {
 		expect(ACTION_BY_ID.get('tracks_gain_up')?.rotate).toBe('right')
 		expect(ACTION_BY_ID.get('view_prev')?.rotate).toBe('left')
 	})
+
+	it('projects look preview fields onto every catalog preset style', () => {
+		const cat = buildCatalog('0.0.0')
+		const byId = new Map(PRESET_DEFS.map((p) => [p.id, p]))
+		for (const p of cat.presets) {
+			const look = byId.get(p.id)!.look
+			expect(p.style.kind, p.id).toBe(look.kind)
+			expect(p.style.hue, p.id).toBe(look.hue)
+			if (look.kind === 'button' && look.icon) {
+				expect(p.style.png64, p.id).toMatch(/^data:image\/png;base64,/)
+			} else {
+				expect(p.style.png64, p.id).toBeUndefined()
+			}
+			if (look.kind === 'meter') {
+				expect(p.style.gauge, p.id).toBe(true)
+				expect(p.style.caption, p.id).toBe(look.label)
+				expect(p.style.sub, p.id).toBe(look.sub)
+			}
+			if (look.kind === 'key' || look.kind === 'display') {
+				expect(p.style.caption, p.id).toBe(look.caption)
+				expect(p.style.value, p.id).toBe(look.value)
+				if (look.sub) expect(p.style.sub, p.id).toBe(look.sub)
+			}
+		}
+	})
+
+	it('exports Start / Stop icons and a meter gauge for sustain preview', () => {
+		const cat = buildCatalog('0.0.0')
+		const start = cat.presets.find((p) => p.id === 'start')!
+		expect(start.style).toMatchObject({ kind: 'button', hue: 'accent', text: 'Start' })
+		expect(start.style.png64).toMatch(/^data:image\/png;base64,/)
+		const stop = cat.presets.find((p) => p.id === 'stop')!
+		expect(stop.style).toMatchObject({ kind: 'button', hue: 'danger', text: 'Stop' })
+		expect(stop.style.png64).toMatch(/^data:image\/png;base64,/)
+		const meter = cat.presets.find((p) => p.id === 'mute_click')!
+		expect(meter.style).toMatchObject({
+			kind: 'meter',
+			hue: 'click',
+			caption: 'Click',
+			gauge: true,
+		})
+		expect(meter.style.png64).toBeUndefined()
+	})
 })
 
 describe('preset tables', () => {

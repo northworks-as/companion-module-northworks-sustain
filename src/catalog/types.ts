@@ -11,6 +11,18 @@ export type CatalogStyle = {
 	size?: string | number
 	color: number
 	bgcolor: number
+	/** Rest-state primary icon as data:image/png;base64,… (same bytes as kit `icon`). */
+	png64?: string
+	/** Look kind so sustain can lay out icon+label vs caption/value/sub vs gauge. */
+	kind?: Look['kind']
+	/** Look hue — sustain draws the rest edge / border from HUES[hue]. */
+	hue?: Hue
+	/** Structured lines for key / display / meter (tokens OK; sustain expands samples). */
+	caption?: string
+	value?: string
+	sub?: string
+	/** Meter looks: sustain draws a static rest gauge (no live level). */
+	gauge?: boolean
 }
 
 /** How Companion builds OSC args for this action. */
